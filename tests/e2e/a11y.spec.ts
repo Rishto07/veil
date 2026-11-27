@@ -15,7 +15,7 @@ test('accessibility: no axe violations on initial + loaded sample', async ({ pag
   expect(loaded.violations, JSON.stringify(loaded.violations, null, 2)).toEqual([]);
 
   // Toggle to dark theme and re-verify accessibility
-  await page.getByRole('button', { name: /switch to dark theme/i }).click();
+  await page.locator('button[aria-label="Switch to dark theme"]').click();
   await expect(page.locator('html')).toHaveClass(/dark/);
   const darkLoaded = await new AxeBuilder({ page }).analyze();
   expect(darkLoaded.violations, JSON.stringify(darkLoaded.violations, null, 2)).toEqual([]);

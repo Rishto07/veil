@@ -141,3 +141,48 @@ test('keyboard navigation + clear session', async ({ page }) => {
   await expect(ta).toHaveValue('');
   await expect(page.locator('#sanitized-output')).toHaveValue('');
 });
+
+test('visual regression: production CSS loaded, SVG bounded, side-by-side diff and mobile layout', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const styles = await page.evaluate(() => {
+    const sheets = Array.from(document.styleSheets);
+    const rulesCount = sheets.reduce((sum, s) => sum + (s.cssRules?.length ?? 0), 0);
+    const svg = document.querySelector('header svg');
+    const svgRect = svg ? svg.getBoundingClientRect() : null;
+    const h1 = document.querySelector('h1');
+    const orig = document.querySelector('[aria-label="Original text with detected spans highlighted"]');
+    const san = document.querySelector('[aria-label="Sanitized text with replacements highlighted"]');
+    return {
+      sheetsCount: sheets.length,
+      rulesCount,
+      bodyBg: getComputedStyle(document.body).backgroundColor,
+      svgWidth: svgRect?.width ?? 0,
+      svgHeight: svgRect?.height ?? 0,
+      h1FontSize: h1 ? getComputedStyle(h1).fontSize : '',
+      origRect: orig?.getBoundingClientRect(),
+      sanRect: san?.getBoundingClientRect(),
+      scrollWidth: document.documentElement.scrollWidth,
+      innerWidth: window.innerWidth,
+    };
+  });
+
+  expect(styles.sheetsCount).toBeGreaterThan(0);
+  expect(styles.rulesCount).toBeGreaterThan(100);
+  expect(styles.bodyBg).not.toBe('rgba(0, 0, 0, 0)');
+  expect(styles.svgWidth).toBe(20);
+  expect(styles.svgHeight).toBe(20);
+  expect(styles.h1FontSize).toBe('18px');
+  expect(styles.origRect!.left).toBeLessThan(styles.sanRect!.left);
+  expect(styles.scrollWidth).toBeLessThanOrEqual(styles.innerWidth);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  const mobile = await page.evaluate(() => ({
+    scrollWidth: document.documentElement.scrollWidth,
+    innerWidth: window.innerWidth,
+    svgWidth: document.querySelector('header svg')?.getBoundingClientRect().width ?? 0,
+  }));
+  expect(mobile.svgWidth).toBe(20);
+  expect(mobile.scrollWidth).toBeLessThanOrEqual(mobile.innerWidth);
+});

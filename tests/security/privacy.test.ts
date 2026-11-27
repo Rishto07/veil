@@ -17,9 +17,14 @@ vi.mock('../../src/services/workerClient.js', async (importOriginal) => {
   class FakeClient {
     submit(payload: never): { requestId: string; promise: Promise<unknown> } {
       const r = handleRequest({ requestId: 't', kind: 'process', payload });
-      return { requestId: 't', promise: r.ok && r.kind === 'process' ? Promise.resolve(r.result) : Promise.reject(new Error('x')) };
+      return {
+        requestId: 't',
+        promise: r.ok && r.kind === 'process' ? Promise.resolve(r.result) : Promise.reject(new Error('x')),
+      };
     }
-    reset(): Promise<void> { return Promise.resolve(); }
+    reset(): Promise<void> {
+      return Promise.resolve();
+    }
     restart(): void {}
     terminate(): void {}
   }
@@ -39,7 +44,9 @@ describe('no external transmission', () => {
     render(React.createElement(App));
     const ta = await screen.findByLabelText(/document text/i);
     await userEvent.type(ta, SECRET);
-    await waitFor(() => expect(screen.getByText(/detection complete/i)).toBeInTheDocument(), { timeout: 3000 }).catch(() => undefined);
+    await waitFor(() => expect(screen.getByText(/detection complete/i)).toBeInTheDocument(), {
+      timeout: 3000,
+    }).catch(() => undefined);
 
     expect(fetchSpy).not.toHaveBeenCalled();
     expect(xhrSpy).not.toHaveBeenCalled();
@@ -48,7 +55,11 @@ describe('no external transmission', () => {
 
   it('engine itself performs no I/O', () => {
     // handleRequest is pure; run it and ensure no fetch involvement.
-    const resp = handleRequest({ requestId: '1', kind: 'process', payload: { source: SECRET, mode: 'pseudonymize', selectedCategories: ALL, documentKind: 'text' } });
+    const resp = handleRequest({
+      requestId: '1',
+      kind: 'process',
+      payload: { source: SECRET, mode: 'pseudonymize', selectedCategories: ALL, documentKind: 'text' },
+    });
     expect(resp.ok).toBe(true);
   });
 });
@@ -65,7 +76,12 @@ describe('no sensitive persistence', () => {
   });
 
   it('source code never touches forbidden storage APIs', () => {
-    const files = ['src/app/App.tsx', 'src/hooks/useVeilWorkspace.ts', 'src/services/download.ts', 'src/core/redaction/redact.ts'];
+    const files = [
+      'src/app/App.tsx',
+      'src/hooks/useVeilWorkspace.ts',
+      'src/services/download.ts',
+      'src/core/redaction/redact.ts',
+    ];
     for (const f of files) {
       const src = readFileSync(f, 'utf8');
       expect(src, f).not.toMatch(/localStorage|sessionStorage|indexedDB/);
@@ -76,7 +92,9 @@ describe('no sensitive persistence', () => {
 
 describe('no PII in logs', () => {
   it('does not console-log sensitive values', async () => {
-    const spies = ['log', 'info', 'warn', 'error', 'debug'].map((m) => vi.spyOn(console, m as 'log').mockImplementation(() => undefined));
+    const spies = ['log', 'info', 'warn', 'error', 'debug'].map((m) =>
+      vi.spyOn(console, m as 'log').mockImplementation(() => undefined),
+    );
     render(React.createElement(App));
     const ta = await screen.findByLabelText(/document text/i);
     await userEvent.type(ta, SECRET);
@@ -90,7 +108,11 @@ describe('no PII in logs', () => {
 
 describe('privacy-safe audit', () => {
   it('no raw values / normalized ids / input / output / pseudonym mappings', () => {
-    const r = handleRequest({ requestId: '1', kind: 'process', payload: { source: SECRET, mode: 'pseudonymize', selectedCategories: ALL, documentKind: 'text' } });
+    const r = handleRequest({
+      requestId: '1',
+      kind: 'process',
+      payload: { source: SECRET, mode: 'pseudonymize', selectedCategories: ALL, documentKind: 'text' },
+    });
     if (!r.ok || r.kind !== 'process') throw new Error('fail');
     const json = buildAuditJson(r.result.audit);
     expect(json).not.toContain('alice.secret@example.com');
@@ -108,8 +130,9 @@ describe('privacy-safe audit', () => {
 
 describe('safe rendering', () => {
   it('no dangerouslySetInnerHTML in source', () => {
-    const src = readFileSync('src/components/DiffView.tsx', 'utf8') + readFileSync('src/components/OccurrenceList.tsx', 'utf8');
+    const src =
+      readFileSync('src/components/DiffView.tsx', 'utf8') +
+      readFileSync('src/components/OccurrenceList.tsx', 'utf8');
     expect(src).not.toContain('dangerouslySetInnerHTML');
   });
 });
-

@@ -13,7 +13,10 @@ export function Workspace(): React.JSX.Element {
 
   return (
     <div className="space-y-6">
-      <section aria-labelledby="controls-heading" className="rounded-lg border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+      <section
+        aria-labelledby="controls-heading"
+        className="rounded-lg border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900"
+      >
         <h2 id="controls-heading" className="sr-only">
           Document and redaction controls
         </h2>

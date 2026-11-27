@@ -1,21 +1,54 @@
 import { describe, it, expect, vi } from 'vitest';
-import { DetectionWorkerClient, WorkerCancelledError, WorkerFailureError } from '../../../src/services/workerClient.js';
+import {
+  DetectionWorkerClient,
+  WorkerCancelledError,
+  WorkerFailureError,
+} from '../../../src/services/workerClient.js';
 import type { WorkerResponse, WorkerProcessResult } from '../../../src/contracts/index.js';
 
 class FakeWorker {
   listeners: Record<string, Array<(e: MessageEvent) => void>> = {};
   posted: unknown[] = [];
   terminated = false;
-  postMessage(msg: unknown): void { this.posted.push(msg); }
-  terminate(): void { this.terminated = true; }
-  addEventListener(type: string, l: (e: MessageEvent) => void): void { (this.listeners[type] ??= []).push(l); }
-  removeEventListener(type: string, l: (e: MessageEvent) => void): void { this.listeners[type] = (this.listeners[type] ?? []).filter((x) => x !== l); }
-  emit(type: string, data: unknown): void { for (const l of this.listeners[type] ?? []) l({ data } as MessageEvent); }
+  postMessage(msg: unknown): void {
+    this.posted.push(msg);
+  }
+  terminate(): void {
+    this.terminated = true;
+  }
+  addEventListener(type: string, l: (e: MessageEvent) => void): void {
+    (this.listeners[type] ??= []).push(l);
+  }
+  removeEventListener(type: string, l: (e: MessageEvent) => void): void {
+    this.listeners[type] = (this.listeners[type] ?? []).filter((x) => x !== l);
+  }
+  emit(type: string, data: unknown): void {
+    for (const l of this.listeners[type] ?? []) l({ data } as MessageEvent);
+  }
 }
 
 const dummyResult: WorkerProcessResult = {
-  detection: { source: '', occurrences: [], countsByType: {} as never, uniqueCountsByType: {} as never, totalOccurrences: 0, totalUnique: 0, scannedLength: 0, durationMs: 0 },
-  redaction: { source: '', sanitizedText: 'ok', replacements: [], diffSegments: [], occurrences: [], redactedCount: 0, excludedCount: 0, redactedCountsByType: {} as never, audit: {} as never },
+  detection: {
+    source: '',
+    occurrences: [],
+    countsByType: {} as never,
+    uniqueCountsByType: {} as never,
+    totalOccurrences: 0,
+    totalUnique: 0,
+    scannedLength: 0,
+    durationMs: 0,
+  },
+  redaction: {
+    source: '',
+    sanitizedText: 'ok',
+    replacements: [],
+    diffSegments: [],
+    occurrences: [],
+    redactedCount: 0,
+    excludedCount: 0,
+    redactedCountsByType: {} as never,
+    audit: {} as never,
+  },
   audit: {} as never,
   durationMs: 1,
 };
@@ -26,7 +59,12 @@ function makeClient(): { client: DetectionWorkerClient; worker: FakeWorker } {
   return { client, worker };
 }
 
-const payload = { source: 'a@x.com', mode: 'full_mask' as const, selectedCategories: ['email' as const], documentKind: 'text' as const };
+const payload = {
+  source: 'a@x.com',
+  mode: 'full_mask' as const,
+  selectedCategories: ['email' as const],
+  documentKind: 'text' as const,
+};
 
 describe('DetectionWorkerClient', () => {
   it('generates request ids + resolves latest', async () => {
@@ -56,7 +94,9 @@ describe('DetectionWorkerClient', () => {
 
   it('stale response for unknown request id ignored', () => {
     const { client, worker } = makeClient();
-    expect(() => worker.emit('message', { requestId: 'nope', kind: 'process', ok: true, result: dummyResult })).not.toThrow();
+    expect(() =>
+      worker.emit('message', { requestId: 'nope', kind: 'process', ok: true, result: dummyResult }),
+    ).not.toThrow();
     expect(client).toBeTruthy();
   });
 

@@ -36,7 +36,7 @@ export function parseCsv(source: string): ParsedCsv {
     // auto-detect delimiter; don't mutate headers
     transformHeader: (h: string) => h,
   });
-  const rows = (result.data ?? []).map((row) => row.map((cell) => (cell ?? '')));
+  const rows = (result.data ?? []).map((row) => row.map((cell) => cell ?? ''));
   // Papa Parse can append a trailing empty row for a trailing newline; drop a
   // single trailing [''] artifact but preserve intentional empty rows.
   if (rows.length > 1) {
@@ -47,7 +47,9 @@ export function parseCsv(source: string): ParsedCsv {
   }
   return {
     rows,
-    errors: (result.errors ?? []).map((e) => `${e.type}: ${e.message}${e.row !== undefined ? ` (row ${e.row})` : ''}`),
+    errors: (result.errors ?? []).map(
+      (e) => `${e.type}: ${e.message}${e.row !== undefined ? ` (row ${e.row})` : ''}`,
+    ),
     hadBom: source.charCodeAt(0) === 0xfeff,
     delimiter: result.meta.delimiter || ',',
     hasHeader: result.meta.fields !== undefined,

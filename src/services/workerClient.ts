@@ -1,4 +1,9 @@
-import type { WorkerProcessRequest, WorkerProcessResult, WorkerRequest, WorkerResponse } from '../contracts/index.js';
+import type {
+  WorkerProcessRequest,
+  WorkerProcessResult,
+  WorkerRequest,
+  WorkerResponse,
+} from '../contracts/index.js';
 
 export class WorkerCancelledError extends Error {
   constructor() {
@@ -42,7 +47,10 @@ export class DetectionWorkerClient {
   private worker: WorkerLike;
   private readonly factory: WorkerFactory;
   private latestRequestId = '';
-  private readonly pending = new Map<string, { resolve: (v: WorkerProcessResult) => void; reject: (e: Error) => void }>();
+  private readonly pending = new Map<
+    string,
+    { resolve: (v: WorkerProcessResult) => void; reject: (e: Error) => void }
+  >();
   private readonly resetPending = new Map<string, { resolve: () => void; reject: (e: Error) => void }>();
   private disposed = false;
 

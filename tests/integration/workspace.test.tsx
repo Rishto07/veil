@@ -14,8 +14,12 @@ vi.mock('../../src/services/workerClient.js', async (importOriginal) => {
       if (r.ok && r.kind === 'process') return { requestId: 'test', promise: Promise.resolve(r.result) };
       return { requestId: 'test', promise: Promise.reject(new Error(r.ok ? 'x' : r.error)) };
     }
-    processLatest(payload: WorkerProcessRequest): Promise<WorkerProcessResult> { return this.submit(payload).promise; }
-    reset(): Promise<void> { return Promise.resolve(); }
+    processLatest(payload: WorkerProcessRequest): Promise<WorkerProcessResult> {
+      return this.submit(payload).promise;
+    }
+    reset(): Promise<void> {
+      return Promise.resolve();
+    }
     restart(): void {}
     terminate(): void {}
   }
@@ -56,7 +60,7 @@ describe('full workflow: paste → detect → inspect → sanitize → export', 
     expect(occ).toBeInTheDocument();
     expect(screen.getAllByText('alice@example.com').length).toBeGreaterThan(0);
     // output has no raw PII
-    const out = document.getElementById("sanitized-output") as HTMLTextAreaElement;
+    const out = document.getElementById('sanitized-output') as HTMLTextAreaElement;
     expect(out.value).not.toContain('alice@example.com');
     expect(out.value).not.toContain('4111111111111111');
     expect(out.value).toContain('[REDACTED]');
@@ -71,7 +75,7 @@ describe('full workflow: paste → detect → inspect → sanitize → export', 
     await renderApp();
     await userEvent.click(screen.getByRole('button', { name: /load noisy sample/i }));
     await waitFor(() => expect(screen.getByText(/[1-9]\d* occurrence/i)).toBeInTheDocument());
-    const out = document.getElementById("sanitized-output") as HTMLTextAreaElement;
+    const out = document.getElementById('sanitized-output') as HTMLTextAreaElement;
     expect(out.value).not.toContain('asha.rao@example.com');
     expect(out.value).toContain('SYNTHETIC SAMPLE');
     expect(screen.getAllByText(/synthetic/i)[0]).toBeInTheDocument();
@@ -83,7 +87,7 @@ describe('redaction modes', () => {
     await renderApp();
     await paste('alice@example.com +91 98765 43210 alice@example.com');
     await waitFor(() => expect(screen.getByText(/[1-9]\d* occurrence/i)).toBeInTheDocument());
-    const out = () => document.getElementById("sanitized-output") as HTMLTextAreaElement;
+    const out = () => document.getElementById('sanitized-output') as HTMLTextAreaElement;
 
     // full
     expect(out().value).toContain('[REDACTED]');
@@ -104,7 +108,9 @@ describe('redaction modes', () => {
     await paste('a@x.com');
     const ta = screen.getByLabelText(/document text/i) as HTMLTextAreaElement;
     await userEvent.click(screen.getByRole('radio', { name: /pseudonymization/i }));
-    await waitFor(() => expect((document.getElementById("sanitized-output") as HTMLTextAreaElement).value).toContain('EMAIL_1'));
+    await waitFor(() =>
+      expect((document.getElementById('sanitized-output') as HTMLTextAreaElement).value).toContain('EMAIL_1'),
+    );
     expect(ta.value).toBe('a@x.com');
   });
 
@@ -112,7 +118,7 @@ describe('redaction modes', () => {
     await renderApp();
     await paste('a@x.com +91 98765 43210');
     await waitFor(() => expect(screen.getByText(/[1-9]\d* occurrence/i)).toBeInTheDocument());
-    const out = () => document.getElementById("sanitized-output") as HTMLTextAreaElement;
+    const out = () => document.getElementById('sanitized-output') as HTMLTextAreaElement;
     await userEvent.click(screen.getByRole('checkbox', { name: 'Email address' }));
     await waitFor(() => expect(out().value).toContain('a@x.com')); // email no longer redacted
     expect(out().value).not.toContain('98765 43210'); // phone still redacted
@@ -139,7 +145,7 @@ describe('TXT + CSV import', () => {
     await userEvent.upload(input, file);
     await waitFor(() => expect(screen.getByText(/data\.csv/i)).toBeInTheDocument());
     await waitFor(() => expect(screen.getByText(/[1-9]\d* occurrence/i)).toBeInTheDocument());
-    const out = document.getElementById("sanitized-output") as HTMLTextAreaElement;
+    const out = document.getElementById('sanitized-output') as HTMLTextAreaElement;
     expect(out.value).not.toContain('alice@x.com');
     expect(out.value).toContain('Alice'); // unaffected cell
     expect(out.value.split('\n').length).toBe(3); // structure preserved
@@ -184,7 +190,11 @@ describe('export', () => {
     await userEvent.click(screen.getByRole('button', { name: /download sanitized csv/i }));
     expect(downloadText).toHaveBeenCalledWith('[REDACTED]', 'veil-sanitized.csv', expect.any(String));
     await userEvent.click(screen.getByRole('button', { name: /privacy-safe audit/i }));
-    expect(downloadText).toHaveBeenCalledWith(expect.stringContaining('"product": "VEIL"'), 'veil-audit.json', expect.any(String));
+    expect(downloadText).toHaveBeenCalledWith(
+      expect.stringContaining('"product": "VEIL"'),
+      'veil-audit.json',
+      expect.any(String),
+    );
     // audit contains no raw
     const calls = vi.mocked(downloadText).mock.calls;
     const auditCall = calls.find((c) => c[1] === 'veil-audit.json')!;
@@ -217,10 +227,7 @@ describe('session reset', () => {
     await userEvent.click(screen.getByRole('button', { name: /clear session/i }));
     const ta = screen.getByLabelText(/document text/i) as HTMLTextAreaElement;
     expect(ta.value).toBe('');
-    expect((document.getElementById("sanitized-output") as HTMLTextAreaElement).value).toBe('');
+    expect((document.getElementById('sanitized-output') as HTMLTextAreaElement).value).toBe('');
     expect(screen.queryByText(/alice@example/i)).not.toBeInTheDocument();
   });
 });
-
-
-

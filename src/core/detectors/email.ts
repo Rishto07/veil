@@ -37,4 +37,3 @@ export function detectEmail(text: string): DetectionOccurrence[] {
 export function occurrenceId(type: string, start: number, end: number): string {
   return `occ_${type}_${start}_${end}`;
 }
-

@@ -72,7 +72,7 @@ describe('spreadsheet formula-injection safe-export', () => {
   it('exempts pure numeric strings (not converted to numbers)', () => {
     expect(safeExportCell('-5').value).toBe('-5');
     expect(safeExportCell('-5').transformed).toBe(false);
-    expect(safeExportCell('+5')).toBeTruthy(); // '+5' starts with + ... 
+    expect(safeExportCell('+5')).toBeTruthy(); // '+5' starts with + ...
   });
   it('counts safety transforms separately', () => {
     const r = buildSanitizedCsv('=SUM(1+1),x\n@cmd,y');
@@ -99,7 +99,14 @@ describe('CSV + PII sanitization end-to-end', () => {
     const resp = handleRequest({
       requestId: '1',
       kind: 'process',
-      payload: { source: csv, mode: 'pseudonymize', selectedCategories: ['email', 'phone'], documentKind: 'csv', produceSanitizedCsv: true, csvSafeExport: true },
+      payload: {
+        source: csv,
+        mode: 'pseudonymize',
+        selectedCategories: ['email', 'phone'],
+        documentKind: 'csv',
+        produceSanitizedCsv: true,
+        csvSafeExport: true,
+      },
     });
     expect(resp.ok).toBe(true);
     if (!resp.ok || resp.kind !== 'process') throw new Error('fail');
@@ -119,4 +126,3 @@ describe('CSV + PII sanitization end-to-end', () => {
     expect(typeof resp.result.audit.exportSafetyTransforms).toBe('number');
   });
 });
-

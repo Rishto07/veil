@@ -54,7 +54,10 @@ export function DiffView({ vm }: { vm: WorkspaceViewModel }): React.JSX.Element 
 
   const originalNodes = useMemo(() => renderOriginal(vm.input, vm.occurrences), [vm.input, vm.occurrences]);
   const addedSegments = useMemo(() => vm.diffSegments.filter((s) => s.kind === 'added'), [vm.diffSegments]);
-  const sanitizedNodes = useMemo(() => renderSanitized(vm.sanitizedOutput, addedSegments), [vm.sanitizedOutput, addedSegments]);
+  const sanitizedNodes = useMemo(
+    () => renderSanitized(vm.sanitizedOutput, addedSegments),
+    [vm.sanitizedOutput, addedSegments],
+  );
 
   const onScroll = useCallback((source: 'left' | 'right') => {
     if (syncing.current) return;
@@ -69,9 +72,14 @@ export function DiffView({ vm }: { vm: WorkspaceViewModel }): React.JSX.Element 
   }, []);
 
   return (
-    <section aria-labelledby="diff-heading" className="rounded-lg border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+    <section
+      aria-labelledby="diff-heading"
+      className="rounded-lg border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900"
+    >
       <div className="flex items-center justify-between">
-        <h2 id="diff-heading" className="text-sm font-semibold">Live diff</h2>
+        <h2 id="diff-heading" className="text-sm font-semibold">
+          Live diff
+        </h2>
         <span className="text-xs text-slate-500">original ↔ sanitized · synchronized scroll</span>
       </div>
       <div className="mt-3 grid gap-3 md:grid-cols-2">

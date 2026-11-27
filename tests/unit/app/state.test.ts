@@ -3,7 +3,10 @@ import { workspaceReducer, initialState } from '../../../src/app/state.js';
 
 describe('workspace reducer', () => {
   it('SET_INPUT preserves original + clears error', () => {
-    const s = workspaceReducer({ ...initialState(), error: 'x' }, { type: 'SET_INPUT', input: 'hello', source: 'paste' });
+    const s = workspaceReducer(
+      { ...initialState(), error: 'x' },
+      { type: 'SET_INPUT', input: 'hello', source: 'paste' },
+    );
     expect(s.input).toBe('hello');
     expect(s.source).toBe('paste');
     expect(s.error).toBeNull();
@@ -34,7 +37,10 @@ describe('workspace reducer', () => {
     expect(s.error).toBe('boom');
   });
   it('CLEAR_SESSION resets everything', () => {
-    const s = workspaceReducer({ ...initialState(), input: 'secret', sanitizedOutput: 'x', excludedOccurrenceIds: ['a'], error: 'e' }, { type: 'CLEAR_SESSION' });
+    const s = workspaceReducer(
+      { ...initialState(), input: 'secret', sanitizedOutput: 'x', excludedOccurrenceIds: ['a'], error: 'e' },
+      { type: 'CLEAR_SESSION' },
+    );
     expect(s.input).toBe('');
     expect(s.sanitizedOutput).toBe('');
     expect(s.excludedOccurrenceIds).toEqual([]);

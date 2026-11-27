@@ -13,7 +13,9 @@ test('loads, no external requests, no console errors', async ({ page }) => {
     }
   });
   const errors: string[] = [];
-  page.on('console', (msg) => { if (msg.type() === 'error') errors.push(msg.text()); });
+  page.on('console', (msg) => {
+    if (msg.type() === 'error') errors.push(msg.text());
+  });
   page.on('pageerror', (err) => errors.push(err.message));
 
   await expect(page.getByRole('heading', { name: 'VEIL' })).toBeVisible();

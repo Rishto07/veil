@@ -7,7 +7,11 @@ export default defineConfig({
     globals: true,
     environment: 'jsdom',
     setupFiles: ['./vitest.setup.ts'],
-    include: ['tests/unit/**/*.test.{ts,tsx}', 'tests/integration/**/*.test.{ts,tsx}', 'tests/security/**/*.test.{ts,tsx}'],
+    include: [
+      'tests/unit/**/*.test.{ts,tsx}',
+      'tests/integration/**/*.test.{ts,tsx}',
+      'tests/security/**/*.test.{ts,tsx}',
+    ],
     // Playwright owns tests/e2e — keep it out of Vitest.
     exclude: ['node_modules', 'dist', 'tests/e2e', 'tests/fixtures'],
     coverage: {

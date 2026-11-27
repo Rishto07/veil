@@ -13,7 +13,10 @@ export function ProcessingStatus({ vm }: { vm: WorkspaceViewModel }): React.JSX.
         {processingState === 'error' && 'Processing error.'}
       </p>
       {processingState === 'error' && (
-        <div role="alert" className="mt-2 rounded-md border border-red-300 bg-red-50 p-3 text-sm text-red-800 dark:border-red-800 dark:bg-red-950 dark:text-red-200">
+        <div
+          role="alert"
+          className="mt-2 rounded-md border border-red-300 bg-red-50 p-3 text-sm text-red-800 dark:border-red-800 dark:bg-red-950 dark:text-red-200"
+        >
           <p className="font-medium">Something went wrong</p>
           <p className="mt-0.5">{error ?? 'Unknown error.'}</p>
           <button

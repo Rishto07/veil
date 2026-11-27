@@ -35,7 +35,13 @@ describe('worker handleRequest', () => {
     const resp = handleRequest({
       requestId: '1',
       kind: 'process',
-      payload: { source: 'a@x.com,x\na@x.com,y', mode: 'pseudonymize', selectedCategories: ['email'], documentKind: 'csv', produceSanitizedCsv: true },
+      payload: {
+        source: 'a@x.com,x\na@x.com,y',
+        mode: 'pseudonymize',
+        selectedCategories: ['email'],
+        documentKind: 'csv',
+        produceSanitizedCsv: true,
+      },
     });
     if (!resp.ok || resp.kind !== 'process') throw new Error('fail');
     expect(resp.result.sanitizedCsv!.match(/EMAIL_1/g)!.length).toBe(2);
@@ -43,7 +49,16 @@ describe('worker handleRequest', () => {
 
   it('reset clears pseudonym state', () => {
     resetWorkerSession();
-    const resp = handleRequest({ requestId: '1', kind: 'process', payload: { source: 'a@x.com', mode: 'pseudonymize', selectedCategories: ['email'], documentKind: 'text' } });
+    const resp = handleRequest({
+      requestId: '1',
+      kind: 'process',
+      payload: {
+        source: 'a@x.com',
+        mode: 'pseudonymize',
+        selectedCategories: ['email'],
+        documentKind: 'text',
+      },
+    });
     if (resp.ok && resp.kind === 'process') expect(resp.result.redaction.sanitizedText).toBe('EMAIL_1');
   });
 });

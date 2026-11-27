@@ -52,4 +52,3 @@ export function detectIpv6(text: string): DetectionOccurrence[] {
   }
   return out;
 }
-

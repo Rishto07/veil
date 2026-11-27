@@ -6,7 +6,13 @@ const MODES: { value: RedactionMode; label: string; hint: string }[] = [
   { value: 'pseudonymize', label: 'Consistent Pseudonymization', hint: 'Stable placeholders (EMAIL_1…)' },
 ];
 
-export function ModeSelector({ mode, onChange }: { mode: RedactionMode; onChange: (m: RedactionMode) => void }): React.JSX.Element {
+export function ModeSelector({
+  mode,
+  onChange,
+}: {
+  mode: RedactionMode;
+  onChange: (m: RedactionMode) => void;
+}): React.JSX.Element {
   return (
     <fieldset>
       <legend className="text-sm font-medium">Redaction mode</legend>

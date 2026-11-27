@@ -24,7 +24,9 @@ describe('object URL lifecycle', () => {
       created.push(u);
       return u;
     });
-    vi.spyOn(URL, 'revokeObjectURL').mockImplementation((u: string) => { revoked.push(u); });
+    vi.spyOn(URL, 'revokeObjectURL').mockImplementation((u: string) => {
+      revoked.push(u);
+    });
     const dl = await import('../../src/services/download.js');
     const url = dl.createTrackedObjectUrl(new Blob(['x']));
     expect(created).toContain(url);

@@ -74,7 +74,11 @@ describe('individual occurrence exclusion', () => {
     const text = 'a@x.com b@x.com';
     const occ = redact(text, { mode: 'full_mask', selectedCategories: ALL }).occurrences;
     const excludeFirst = occ.find((o) => o.value === 'a@x.com')!.id;
-    const r = redact(text, { mode: 'full_mask', selectedCategories: ALL, excludedOccurrenceIds: [excludeFirst] });
+    const r = redact(text, {
+      mode: 'full_mask',
+      selectedCategories: ALL,
+      excludedOccurrenceIds: [excludeFirst],
+    });
     expect(r.sanitizedText).toContain('a@x.com'); // excluded
     expect(r.sanitizedText).not.toContain('b@x.com');
     expect(r.redactedCount).toBe(1);
@@ -97,7 +101,10 @@ describe('diff segments', () => {
     const added = r.diffSegments.find((s) => s.kind === 'added')!;
     expect(r.sanitizedText.slice(added.outputStart!, added.outputEnd!)).toBe('[REDACTED]');
     // unchanged reconstruction
-    const unchanged = r.diffSegments.filter((s) => s.kind === 'unchanged').map((s) => s.text).join('');
+    const unchanged = r.diffSegments
+      .filter((s) => s.kind === 'unchanged')
+      .map((s) => s.text)
+      .join('');
     expect(unchanged).toBe('Hello  world');
     // replacement source/output ranges
     const rep = r.replacements[0]!;
@@ -146,7 +153,10 @@ describe('session reset', () => {
   });
   it('resetSession() clears module session registry', () => {
     resetSession();
-    expect(redact('a@x.com', { mode: 'pseudonymize', selectedCategories: ALL }, { registry: undefined }).sanitizedText).toBe('a@x.com'.replace('a@x.com', 'EMAIL_1'));
+    expect(
+      redact('a@x.com', { mode: 'pseudonymize', selectedCategories: ALL }, { registry: undefined })
+        .sanitizedText,
+    ).toBe('a@x.com'.replace('a@x.com', 'EMAIL_1'));
   });
 });
 
@@ -170,4 +180,3 @@ describe('partial mask policy', () => {
     expect(partialMask({ type: 'phone', value: '+91 98765 43210' } as never)).toBe('******3210');
   });
 });
-

@@ -7,14 +7,7 @@
  */
 
 /** Supported PII entity categories. */
-export type EntityType =
-  | 'email'
-  | 'phone'
-  | 'ipv4'
-  | 'ipv6'
-  | 'pan'
-  | 'aadhaar'
-  | 'credit_card';
+export type EntityType = 'email' | 'phone' | 'ipv4' | 'ipv6' | 'pan' | 'aadhaar' | 'credit_card';
 
 /** All supported entity types, in stable display order. */
 export const ENTITY_TYPES: readonly EntityType[] = [
@@ -101,11 +94,7 @@ export interface DetectionResult {
 export type RedactionMode = 'full_mask' | 'partial_mask' | 'pseudonymize';
 
 /** All redaction modes. */
-export const REDACTION_MODES: readonly RedactionMode[] = [
-  'full_mask',
-  'partial_mask',
-  'pseudonymize',
-];
+export const REDACTION_MODES: readonly RedactionMode[] = ['full_mask', 'partial_mask', 'pseudonymize'];
 
 /** Options controlling redaction. */
 export interface RedactionOptions {

@@ -38,7 +38,7 @@ export function maskCsvBoundaries(source: string): string {
           inQuotes = false;
         }
       }
-      // Commas/newlines inside quotes are content; leave them? 
+      // Commas/newlines inside quotes are content; leave them?
       // They are not boundaries, but PII can't span them; we DO mask
       // record separators inside quotes so PII can't span lines.
       if (out[i] === ch && (ch === '\n' || ch === '\r')) {

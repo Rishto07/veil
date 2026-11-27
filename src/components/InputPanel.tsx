@@ -55,7 +55,10 @@ export function InputPanel({ vm }: { vm: WorkspaceViewModel }): React.JSX.Elemen
         }`}
       >
         <Upload aria-hidden="true" className="mx-auto mb-1 h-5 w-5 text-slate-500" />
-        <label htmlFor={fileId} className="cursor-pointer font-medium text-sky-700 underline dark:text-sky-400">
+        <label
+          htmlFor={fileId}
+          className="cursor-pointer font-medium text-sky-700 underline dark:text-sky-400"
+        >
           Choose a {SUPPORTED_EXTENSIONS.join(' or ')} file
         </label>{' '}
         or drop it here.
@@ -80,11 +83,11 @@ export function InputPanel({ vm }: { vm: WorkspaceViewModel }): React.JSX.Elemen
         <p className="flex items-center gap-1 text-xs text-slate-500" role="status">
           <FileText aria-hidden="true" className="h-3.5 w-3.5" />
           <span>
-            {vm.fileMetadata.name} · {formatBytes(vm.fileMetadata.size)} · {vm.fileMetadata.kind.toUpperCase()}
+            {vm.fileMetadata.name} · {formatBytes(vm.fileMetadata.size)} ·{' '}
+            {vm.fileMetadata.kind.toUpperCase()}
           </span>
         </p>
       )}
     </div>
   );
 }
-

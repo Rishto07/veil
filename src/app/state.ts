@@ -47,7 +47,13 @@ export function initialState(): WorkspaceState {
 }
 
 export type WorkspaceAction =
-  | { type: 'SET_INPUT'; input: string; source?: WorkspaceState['source']; fileMetadata?: FileMetadata | null; isCsv?: boolean }
+  | {
+      type: 'SET_INPUT';
+      input: string;
+      source?: WorkspaceState['source'];
+      fileMetadata?: FileMetadata | null;
+      isCsv?: boolean;
+    }
   | { type: 'SET_MODE'; mode: RedactionMode }
   | { type: 'SET_CATEGORIES'; categories: EntityType[] }
   | { type: 'TOGGLE_CATEGORY'; category: EntityType }

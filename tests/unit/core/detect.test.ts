@@ -46,7 +46,9 @@ describe('detect: IPv4', () => {
 
 describe('detect: IPv6', () => {
   it('finds IPv6 forms', () => {
-    const { occurrences } = detect('lo ::1 link fe80::a634:d9ff:fec9:1b7f full 2001:0db8:0000:0000:0000:ff00:0042:8329 mapped ::ffff:192.0.2.128');
+    const { occurrences } = detect(
+      'lo ::1 link fe80::a634:d9ff:fec9:1b7f full 2001:0db8:0000:0000:0000:ff00:0042:8329 mapped ::ffff:192.0.2.128',
+    );
     const v6 = occurrences.filter((o) => o.type === 'ipv6');
     expect(v6.length).toBeGreaterThanOrEqual(4);
     expect(v6.some((o) => o.normalized === '::1')).toBe(true);
@@ -133,9 +135,13 @@ describe('CSV document kind', () => {
   it('does not match PII across cell boundaries', () => {
     // 4-digit chunks in separate cells must not form a 16-digit card.
     const csv = '4111,1111,1111,1111';
-    expect(detect(csv, { documentKind: 'csv' }).occurrences.filter((o) => o.type === 'credit_card').length).toBe(0);
+    expect(
+      detect(csv, { documentKind: 'csv' }).occurrences.filter((o) => o.type === 'credit_card').length,
+    ).toBe(0);
     // but as text it would... (it can't as commas break card class) still 0; verify email inside cell works:
-    expect(detect('name,email\nx,a@x.com', { documentKind: 'csv' }).occurrences.some((o) => o.type === 'email')).toBe(true);
+    expect(
+      detect('name,email\nx,a@x.com', { documentKind: 'csv' }).occurrences.some((o) => o.type === 'email'),
+    ).toBe(true);
   });
   it('keeps offsets in original source', () => {
     const csv = '"name","email"\n"Alice","alice@x.com"';

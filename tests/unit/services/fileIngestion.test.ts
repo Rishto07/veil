@@ -1,5 +1,12 @@
 import { describe, it, expect } from 'vitest';
-import { ingestFile, kindFromFileName, validateTextSize, IngestionError, MAX_INPUT_BYTES, SUPPORTED_EXTENSIONS } from '../../../src/services/fileIngestion.js';
+import {
+  ingestFile,
+  kindFromFileName,
+  validateTextSize,
+  IngestionError,
+  MAX_INPUT_BYTES,
+  SUPPORTED_EXTENSIONS,
+} from '../../../src/services/fileIngestion.js';
 
 function makeFile(content: string, name: string, type = ''): File {
   return new File([content], name, { type });
@@ -20,7 +27,9 @@ describe('file ingestion', () => {
   it('does not rely on MIME type (extension wins)', async () => {
     const d = await ingestFile(makeFile('a,b\n1,2', 'data.csv', 'application/octet-stream'));
     expect(d.kind).toBe('csv');
-    await expect(ingestFile(makeFile('x', 'evil.csv.exe', 'text/csv'))).rejects.toBeInstanceOf(IngestionError);
+    await expect(ingestFile(makeFile('x', 'evil.csv.exe', 'text/csv'))).rejects.toBeInstanceOf(
+      IngestionError,
+    );
   });
   it('rejects unsupported extensions', async () => {
     await expect(ingestFile(makeFile('x', 'a.pdf'))).rejects.toBeInstanceOf(IngestionError);

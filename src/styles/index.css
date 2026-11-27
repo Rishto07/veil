@@ -45,14 +45,30 @@ mark.occ {
   background-color: #fde68a;
   color: #1e293b;
 }
-mark.occ[data-type='email'] { background-color: #bae6fd; }
-mark.occ[data-type='phone'] { background-color: #bfdbfe; }
-mark.occ[data-type='ipv4'] { background-color: #a7f3d0; }
-mark.occ[data-type='ipv6'] { background-color: #99f6e4; }
-mark.occ[data-type='pan'] { background-color: #fbcfe8; }
-mark.occ[data-type='aadhaar'] { background-color: #e9d5ff; }
-mark.occ[data-type='credit_card'] { background-color: #fecaca; }
-mark.occ.redacted { outline: 1px solid #64748b; }
+mark.occ[data-type='email'] {
+  background-color: #bae6fd;
+}
+mark.occ[data-type='phone'] {
+  background-color: #bfdbfe;
+}
+mark.occ[data-type='ipv4'] {
+  background-color: #a7f3d0;
+}
+mark.occ[data-type='ipv6'] {
+  background-color: #99f6e4;
+}
+mark.occ[data-type='pan'] {
+  background-color: #fbcfe8;
+}
+mark.occ[data-type='aadhaar'] {
+  background-color: #e9d5ff;
+}
+mark.occ[data-type='credit_card'] {
+  background-color: #fecaca;
+}
+mark.occ.redacted {
+  outline: 1px solid #64748b;
+}
 mark.added {
   @apply rounded px-0.5;
   background-color: #bbf7d0;

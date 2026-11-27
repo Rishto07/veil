@@ -1,5 +1,10 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef } from 'react';
-import type { ApplicationActions, EntityType, RedactionMode, WorkspaceViewModel } from '../contracts/index.js';
+import type {
+  ApplicationActions,
+  EntityType,
+  RedactionMode,
+  WorkspaceViewModel,
+} from '../contracts/index.js';
 import { ENTITY_TYPES } from '../contracts/index.js';
 import { DetectionWorkerClient, WorkerCancelledError } from '../services/workerClient.js';
 import { downloadText, revokeAllObjectUrls } from '../services/download.js';
@@ -92,7 +97,14 @@ export function useVeilWorkspace(): WorkspaceViewModel {
     }
     const timer = setTimeout(() => runProcessing(), DEBOUNCE_MS);
     return () => clearTimeout(timer);
-  }, [state.input, state.redactionMode, state.selectedCategories, state.excludedOccurrenceIds, state.isCsv, runProcessing]);
+  }, [
+    state.input,
+    state.redactionMode,
+    state.selectedCategories,
+    state.excludedOccurrenceIds,
+    state.isCsv,
+    runProcessing,
+  ]);
 
   // Cleanup worker + object URLs on unmount.
   useEffect(() => {

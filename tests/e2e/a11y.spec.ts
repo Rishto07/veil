@@ -29,7 +29,8 @@ test('no remote fonts / third-party scripts', async ({ page }) => {
   const remote: string[] = [];
   page.on('request', (req) => {
     const u = req.url();
-    if (!u.startsWith('http://127.0.0.1:4173') && !u.startsWith('data:') && !u.startsWith('blob:')) remote.push(u);
+    if (!u.startsWith('http://127.0.0.1:4173') && !u.startsWith('data:') && !u.startsWith('blob:'))
+      remote.push(u);
   });
   await page.goto('/');
   await page.getByRole('button', { name: /load noisy sample/i }).click();

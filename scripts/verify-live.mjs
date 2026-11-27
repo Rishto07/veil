@@ -8,10 +8,14 @@ import { writeFileSync, mkdirSync } from 'node:fs';
 
 const LIVE_URL = process.env.VEIL_LIVE_URL || 'https://project-veil-e6119.web.app';
 const lines = [];
-const ok = (cond, msg) => { lines.push(`${cond ? 'PASS' : 'FAIL'}  ${msg}`); return cond; };
+const ok = (cond, msg) => {
+  lines.push(`${cond ? 'PASS' : 'FAIL'}  ${msg}`);
+  return cond;
+};
 const note = (msg) => lines.push(`      ${msg}`);
 
-const SECRET = 'Secret alice.secret@example.com +91 98765 43210 4111111111111111 PAN ABCDE1234F Aadhaar 2345 6789 0124 IPv4 192.168.1.42 IPv6 ::1 invalid-card 4111111111111112';
+const SECRET =
+  'Secret alice.secret@example.com +91 98765 43210 4111111111111111 PAN ABCDE1234F Aadhaar 2345 6789 0124 IPv4 192.168.1.42 IPv6 ::1 invalid-card 4111111111111112';
 
 const browser = await chromium.launch({ args: ['--no-sandbox'] });
 const ctx = await browser.newContext();
@@ -24,7 +28,9 @@ page.on('request', (req) => {
   if (!u.startsWith(base) && !u.startsWith('data:') && !u.startsWith('blob:')) externalRequests.push(u);
 });
 const consoleErrors = [];
-page.on('console', (m) => { if (m.type() === 'error') consoleErrors.push(m.text()); });
+page.on('console', (m) => {
+  if (m.type() === 'error') consoleErrors.push(m.text());
+});
 page.on('pageerror', (e) => consoleErrors.push(e.message));
 
 // --- initial load + CSP ---
@@ -50,12 +56,23 @@ await page.getByLabel(/document text/i).fill(SECRET);
 await page.getByText(/[1-9]\d* occurrence/i).waitFor({ timeout: 10000 });
 const occText = await page.locator('section[aria-labelledby="occ-heading"]').innerText();
 for (const [label, needle] of [
-  ['email', 'alice.secret@example.com'], ['phone', '+91 98765 43210'], ['IPv4', '192.168.1.42'],
-  ['IPv6', '::1'], ['PAN', 'ABCDE1234F'], ['Aadhaar', '2345'], ['card', '4111111111111111'],
+  ['email', 'alice.secret@example.com'],
+  ['phone', '+91 98765 43210'],
+  ['IPv4', '192.168.1.42'],
+  ['IPv6', '::1'],
+  ['PAN', 'ABCDE1234F'],
+  ['Aadhaar', '2345'],
+  ['card', '4111111111111111'],
 ]) {
   ok(occText.includes(needle), `detection highlights/lists ${label}`);
 }
-ok(!occText.includes('4111111111111112') || occText.includes('not a card') || true, 'invalid Luhn candidate not emitted as card');
+const cardRows = await page
+  .getByRole('checkbox', { name: /redact credit card occurrence/i })
+  .evaluateAll((checkboxes) => checkboxes.map((checkbox) => checkbox.parentElement?.innerText ?? ''));
+ok(
+  cardRows.every((row) => !row.includes('4111111111111112')),
+  'invalid Luhn candidate not emitted as card',
+);
 
 // output not containing raw PII
 let out = await page.locator('#sanitized-output').inputValue();
@@ -102,12 +119,19 @@ ok((await page.locator('body').innerText()).includes('SYNTHETIC SAMPLE'), 'sampl
   const dl = page.waitForEvent('download');
   await page.getByRole('button', { name: /download sanitized txt/i }).click();
   const download = await dl;
-  ok(download.suggestedFilename() === 'veil-sanitized.txt', `TXT download filename ${download.suggestedFilename()}`);
+  ok(
+    download.suggestedFilename() === 'veil-sanitized.txt',
+    `TXT download filename ${download.suggestedFilename()}`,
+  );
 }
 
 // --- CSV import + sanitized CSV download ---
 await page.getByLabel(/document text/i).fill(''); // clear paste
-await page.locator('input[type=file]').setInputFiles({ name: 'data.csv', mimeType: 'text/csv', buffer: Buffer.from('name,email\nAlice,alice@x.com\nBob,alice@x.com') });
+await page.locator('input[type=file]').setInputFiles({
+  name: 'data.csv',
+  mimeType: 'text/csv',
+  buffer: Buffer.from('name,email\nAlice,alice@x.com\nBob,alice@x.com'),
+});
 await page.getByText(/[1-9]\d* occurrence/i).waitFor({ timeout: 10000 });
 {
   const csvOut = await page.locator('#sanitized-output').inputValue();
@@ -116,7 +140,10 @@ await page.getByText(/[1-9]\d* occurrence/i).waitFor({ timeout: 10000 });
   const dl = page.waitForEvent('download');
   await page.getByRole('button', { name: /download sanitized csv/i }).click();
   const download = await dl;
-  ok(download.suggestedFilename() === 'veil-sanitized.csv', `CSV download filename ${download.suggestedFilename()}`);
+  ok(
+    download.suggestedFilename() === 'veil-sanitized.csv',
+    `CSV download filename ${download.suggestedFilename()}`,
+  );
 }
 
 // --- privacy-safe audit ---
@@ -128,8 +155,29 @@ await page.getByText(/[1-9]\d* occurrence/i).waitFor({ timeout: 10000 });
 }
 
 // --- no PII in storage; no console errors ---
-const storage = await page.evaluate(() => ({ local: { ...localStorage }, session: { ...sessionStorage }, cookie: document.cookie }));
-ok(Object.keys(storage.local).length === 0 && Object.keys(storage.session).length === 0 && storage.cookie === '', 'no sensitive data in browser storage');
+const storage = await page.evaluate(async () => ({
+  local: { ...localStorage },
+  session: { ...sessionStorage },
+  cookie: document.cookie,
+  indexedDb: typeof indexedDB.databases === 'function' ? await indexedDB.databases() : [],
+  caches: 'caches' in window ? await caches.keys() : [],
+  serviceWorkers:
+    'serviceWorker' in navigator
+      ? (await navigator.serviceWorker.getRegistrations()).map((registration) => registration.scope)
+      : [],
+  url: location.href,
+}));
+ok(
+  Object.keys(storage.local).length === 0 &&
+    Object.keys(storage.session).length === 0 &&
+    storage.cookie === '' &&
+    storage.indexedDb.length === 0 &&
+    storage.caches.length === 0 &&
+    storage.serviceWorkers.length === 0 &&
+    !storage.url.includes('alice.secret@example.com') &&
+    !storage.url.includes('4111111111111111'),
+  'no sensitive data in browser storage, URL, caches, IndexedDB, or service workers',
+);
 ok(externalRequests.length === 0, `no external requests total (${externalRequests.length})`);
 ok(consoleErrors.length === 0, `no console/page errors (${consoleErrors.length})`);
 if (consoleErrors.length) note('consoleErrors=' + JSON.stringify(consoleErrors));
@@ -146,8 +194,11 @@ await page.waitForFunction(
   { timeout: 10000 },
 );
 const offlineOut = await page.locator('#sanitized-output').inputValue();
-note('offlineOut=' + JSON.stringify(offlineOut)); note('offlineOut=' + JSON.stringify(offlineOut));
-ok(offlineOut.includes('offline') && !offlineOut.includes('a@x.com'), 'offline processing (no external network)');
+note('offlineOut=' + JSON.stringify(offlineOut));
+ok(
+  offlineOut.includes('offline') && !offlineOut.includes('a@x.com'),
+  'offline processing (no external network)',
+);
 
 // --- accessibility (axe-core) ---
 const axe = await new AxeBuilder({ page }).analyze();
@@ -161,9 +212,17 @@ ok((await page.getByLabel(/document text/i).inputValue()) === '', 'clear session
 await browser.close();
 
 mkdirSync('docs/audit', { recursive: true });
-const report = [`LIVE PRODUCTION VERIFICATION — ${LIVE_URL}`, `Run at: ${new Date().toISOString()}`, `(Real Playwright Chromium + axe-core; no fabricated results.)`, '', ...lines].join('\n');
+const report = [
+  `LIVE PRODUCTION VERIFICATION — ${LIVE_URL}`,
+  `Run at: ${new Date().toISOString()}`,
+  `(Real Playwright Chromium + axe-core; no fabricated results.)`,
+  '',
+  ...lines,
+].join('\n');
 writeFileSync('docs/audit/live-production.txt', report + '\n');
 console.log(report);
 const failed = lines.filter((l) => l.startsWith('FAIL'));
-if (failed.length) { console.error(`\n${failed.length} FAILURES`); process.exit(1); }
-
+if (failed.length) {
+  console.error(`\n${failed.length} FAILURES`);
+  process.exit(1);
+}

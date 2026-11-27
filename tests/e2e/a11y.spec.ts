@@ -17,6 +17,8 @@ test('accessibility: no axe violations on initial + loaded sample', async ({ pag
   // Toggle to dark theme and re-verify accessibility
   await page.locator('button[aria-label="Switch to dark theme"]').click();
   await expect(page.locator('html')).toHaveClass(/dark/);
+  // Measure the settled theme, not intermediate colors from Tailwind's transition-colors animation.
+  await page.waitForTimeout(300);
   const darkLoaded = await new AxeBuilder({ page }).analyze();
   expect(darkLoaded.violations, JSON.stringify(darkLoaded.violations, null, 2)).toEqual([]);
 });

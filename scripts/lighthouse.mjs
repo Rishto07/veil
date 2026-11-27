@@ -1,8 +1,34 @@
 import { spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
+import { createServer } from 'node:net';
 import { setTimeout as delay } from 'node:timers/promises';
 
-const url = 'http://127.0.0.1:4173';
+const host = '127.0.0.1';
+
+async function getFreePort() {
+  return new Promise((resolve, reject) => {
+    const server = createServer();
+    server.once('error', reject);
+    server.listen(0, host, () => {
+      const address = server.address();
+      if (!address || typeof address === 'string') {
+        server.close();
+        reject(new Error('Unable to allocate a local preview port.'));
+        return;
+      }
+      server.close((error) => (error ? reject(error) : resolve(address.port)));
+    });
+  });
+}
+
+const configuredPort = process.env.LIGHTHOUSE_PORT
+  ? Number.parseInt(process.env.LIGHTHOUSE_PORT, 10)
+  : undefined;
+if (configuredPort !== undefined && (!Number.isInteger(configuredPort) || configuredPort < 1)) {
+  throw new Error('LIGHTHOUSE_PORT must be a positive integer.');
+}
+const port = configuredPort ?? (await getFreePort());
+const url = `http://${host}:${port}`;
 const chromeCandidates = [
   process.env.CHROME_PATH,
   'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
@@ -38,14 +64,20 @@ const preview = run(process.execPath, [
   'node_modules/vite/bin/vite.js',
   'preview',
   '--host',
-  '127.0.0.1',
+  host,
   '--port',
-  '4173',
+  String(port),
   '--strictPort',
 ]);
+const previewExit = new Promise((resolve) => preview.once('exit', (code) => resolve(code ?? 1)));
 
 try {
-  await waitForPreview();
+  await Promise.race([
+    waitForPreview(),
+    previewExit.then((code) => {
+      throw new Error(`Vite preview exited before becoming ready (exit ${code}).`);
+    }),
+  ]);
   const lighthouse = run(
     process.execPath,
     [
@@ -61,5 +93,5 @@ try {
   const exitCode = await new Promise((resolve) => lighthouse.once('exit', resolve));
   if (exitCode !== 0) process.exitCode = exitCode ?? 1;
 } finally {
-  preview.kill();
+  if (preview.exitCode === null) preview.kill();
 }

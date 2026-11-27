@@ -5,3 +5,11 @@ test-results
 playwright-report
 *.tsbuildinfo
 package-lock.json
+.claude/worktrees
+.firebase
+docs/audit/*.json
+
+.claude
+.firebase
+.worktrees
+

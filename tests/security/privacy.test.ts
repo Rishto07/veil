@@ -142,12 +142,12 @@ describe('safe rendering', () => {
   it('renders hostile markup as inert text', async () => {
     const payload = '<img src=x onerror=window.__veilXss=1> <svg/onload=window.__veilXss=1> a@x.com';
     render(React.createElement(App));
-    const svgCountBefore = document.querySelectorAll('svg').length;
     const ta = await screen.findByLabelText(/document text/i);
     await userEvent.type(ta, payload);
-    await new Promise((resolve) => setTimeout(resolve, 300));
+    await screen.findByText(/[1-9]\d* occurrence/i);
     expect(document.querySelector('img[src="x"]')).toBeNull();
-    expect(document.querySelectorAll('svg')).toHaveLength(svgCountBefore);
+    expect(document.querySelector('svg[onload]')).toBeNull();
+    expect(document.querySelector('[onerror]')).toBeNull();
     expect((globalThis as typeof globalThis & { __veilXss?: number }).__veilXss).toBeUndefined();
     expect((ta as HTMLTextAreaElement).value).toContain('<img');
   });

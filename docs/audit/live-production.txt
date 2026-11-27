@@ -1,5 +1,5 @@
 LIVE PRODUCTION VERIFICATION — https://project-veil-e6119.web.app
-Run at: 2026-11-27T08:28:26.623Z
+Run at: 2026-11-27T09:21:48.612Z
 (Real Playwright Chromium + axe-core; no fabricated results.)
 
 PASS  HTTP 200
@@ -39,11 +39,10 @@ PASS  CSV cell PII redacted
 PASS  CSV structure preserved
 PASS  CSV download filename veil-sanitized.csv
 PASS  audit filename
-PASS  no sensitive data in browser storage
+PASS  no sensitive data in browser storage, URL, caches, IndexedDB, or service workers
 PASS  no external requests total (0)
 PASS  no console/page errors (0)
-      offlineOut="offline EMAIL_1 PHONE_1"
-      offlineOut="offline EMAIL_1 PHONE_1"
+      offlineOut="offline EMAIL_3 PHONE_1"
 PASS  offline processing (no external network)
 PASS  axe-core no violations (0)
 PASS  clear session resets input

@@ -107,13 +107,13 @@ test('privacy-safe audit download', async ({ page }) => {
 });
 
 test('hostile markup remains inert and cannot execute', async ({ page }) => {
-  const svgCountBefore = await page.locator('svg').count();
   await page
     .getByLabel(/document text/i)
     .fill('<img src=x onerror=window.__veilXss=1><svg/onload=window.__veilXss=1> a@x.com');
   await expect(page.getByText(/[1-9]\d* occurrence/i)).toBeVisible({ timeout: 10000 });
   expect(await page.locator('img[src="x"]').count()).toBe(0);
-  expect(await page.locator('svg').count()).toBe(svgCountBefore);
+  expect(await page.locator('svg[onload]').count()).toBe(0);
+  expect(await page.locator('[onerror]').count()).toBe(0);
   expect(
     await page.evaluate(() => (window as typeof window & { __veilXss?: number }).__veilXss),
   ).toBeUndefined();

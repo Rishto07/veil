@@ -22,7 +22,7 @@ describe('Performance and DoS Resistance', () => {
     const pathological = 'a'.repeat(10000) + '@' + 'b'.repeat(10000) + '.com';
 
     const start = performance.now();
-    const result = detect(pathological);
+    detect(pathological);
     const duration = performance.now() - start;
 
     // Should either find it or reject it quickly
@@ -37,8 +37,8 @@ describe('Performance and DoS Resistance', () => {
     const duration = performance.now() - start;
 
     // Should not find credit cards or aadhaar in random digits
-    expect(result.occurrences.filter(o => o.type === 'credit_card').length).toBe(0);
-    expect(result.occurrences.filter(o => o.type === 'aadhaar').length).toBe(0);
+    expect(result.occurrences.filter((o) => o.type === 'credit_card').length).toBe(0);
+    expect(result.occurrences.filter((o) => o.type === 'aadhaar').length).toBe(0);
     expect(duration).toBeLessThan(500);
   });
 
@@ -49,7 +49,7 @@ describe('Performance and DoS Resistance', () => {
     const result = detect(colonSeq);
     const duration = performance.now() - start;
 
-    expect(result.occurrences.filter(o => o.type === 'ipv6').length).toBe(0);
+    expect(result.occurrences.filter((o) => o.type === 'ipv6').length).toBe(0);
     expect(duration).toBeLessThan(500);
   });
 
@@ -57,7 +57,7 @@ describe('Performance and DoS Resistance', () => {
     const manyAt = 'a@'.repeat(5000) + 'b.com';
 
     const start = performance.now();
-    const result = detect(manyAt);
+    detect(manyAt);
     const duration = performance.now() - start;
 
     expect(duration).toBeLessThan(500);
@@ -77,8 +77,8 @@ describe('Performance and DoS Resistance', () => {
 
     // Check roughly linear scaling (each 2x size should be < 4x time to account for variance)
     for (let i = 1; i < durations.length; i++) {
-      const ratio = durations[i] / durations[i - 1];
-      const sizeRatio = sizes[i] / sizes[i - 1];
+      const ratio = durations[i]! / durations[i - 1]!;
+      const sizeRatio = sizes[i]! / sizes[i - 1]!;
       expect(ratio).toBeLessThan(sizeRatio * 3); // Allow generous overhead for small measurements
     }
   });
@@ -124,7 +124,6 @@ describe('Performance and DoS Resistance', () => {
       const result = detect(text);
       expect(result.occurrences.length).toBe(3);
     }
-
   });
 });
 
@@ -132,7 +131,7 @@ describe('Unicode and UTF-16 Offset Correctness', () => {
   it('handles emoji correctly in offsets', () => {
     const text = '😀 alice@example.com';
     const result = detect(text);
-    const email = result.occurrences.find(o => o.type === 'email')!;
+    const email = result.occurrences.find((o) => o.type === 'email')!;
 
     // Emoji is 2 UTF-16 code units
     expect(text.slice(email.start, email.end)).toBe('alice@example.com');
@@ -142,7 +141,7 @@ describe('Unicode and UTF-16 Offset Correctness', () => {
   it('handles complex emoji sequences', () => {
     const text = '👨‍👩‍👧‍👦 test@example.com';
     const result = detect(text);
-    const email = result.occurrences.find(o => o.type === 'email')!;
+    const email = result.occurrences.find((o) => o.type === 'email')!;
 
     // Family emoji is 11 UTF-16 code units (4 chars + 3 ZWJ)
     expect(text.slice(email.start, email.end)).toBe('test@example.com');
@@ -152,7 +151,7 @@ describe('Unicode and UTF-16 Offset Correctness', () => {
   it('handles CJK characters', () => {
     const text = '中文 test@example.com';
     const result = detect(text);
-    const email = result.occurrences.find(o => o.type === 'email')!;
+    const email = result.occurrences.find((o) => o.type === 'email')!;
 
     // Each CJK char is 1 UTF-16 code unit (in BMP)
     expect(text.slice(email.start, email.end)).toBe('test@example.com');
@@ -163,7 +162,7 @@ describe('Unicode and UTF-16 Offset Correctness', () => {
     // Characters outside BMP (like some emoji) use 2 UTF-16 code units
     const text = '𝔸 test@example.com'; // 𝔸 is U+1D538 (surrogate pair)
     const result = detect(text);
-    const email = result.occurrences.find(o => o.type === 'email')!;
+    const email = result.occurrences.find((o) => o.type === 'email')!;
 
     expect(text.slice(email.start, email.end)).toBe('test@example.com');
     expect(email.start).toBe(3); // 2 for surrogate pair + 1 space

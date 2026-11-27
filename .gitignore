@@ -172,3 +172,6 @@ firebase-debug.log
 *serviceAccount*.json
 *-firebase-adminsdk-*.json
 
+
+# Claude agent worktrees / caches
+.claude/

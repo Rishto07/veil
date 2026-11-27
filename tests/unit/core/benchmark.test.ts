@@ -1,6 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { detect } from '../../../src/core/index.js';
-import type { DetectionOccurrence, EntityType } from '../../../src/contracts/index.js';
+import type { EntityType } from '../../../src/contracts/index.js';
+
+/* eslint-disable no-console -- benchmark output is intentional evidence */
 
 /**
  * ZEUS Phase II: Comprehensive Synthetic Benchmark
@@ -47,7 +49,10 @@ function runBenchmark(cases: BenchmarkCase[], debugCategory?: EntityType): Bench
     const detected = result.occurrences;
 
     // Group expected by type
-    const expectedByType = new Map<EntityType, Array<{ type: EntityType; value: string; start: number; end: number }>>();
+    const expectedByType = new Map<
+      EntityType,
+      Array<{ type: EntityType; value: string; start: number; end: number }>
+    >();
     for (const exp of tc.expected) {
       if (!expectedByType.has(exp.type)) {
         expectedByType.set(exp.type, []);
@@ -58,18 +63,18 @@ function runBenchmark(cases: BenchmarkCase[], debugCategory?: EntityType): Bench
     // Check each category
     for (const cat of categories) {
       const expected = expectedByType.get(cat) ?? [];
-      const detectedCat = detected.filter(o => o.type === cat);
+      const detectedCat = detected.filter((o) => o.type === cat);
 
       // Match detected to expected (by value containment - positions in test cases are approximate)
       const matched = new Set<number>();
 
       for (let i = 0; i < detectedCat.length; i++) {
-        const det = detectedCat[i];
+        const det = detectedCat[i]!;
         let foundMatch = false;
 
         for (let j = 0; j < expected.length; j++) {
           if (matched.has(j)) continue;
-          const exp = expected[j];
+          const exp = expected[j]!;
 
           // Check if detected value matches expected value (positions in test cases are approximate)
           if (det.value === exp.value) {
@@ -89,7 +94,7 @@ function runBenchmark(cases: BenchmarkCase[], debugCategory?: EntityType): Bench
               category: cat,
               input: tc.input.substring(0, 100),
               detected: det.value,
-              expected: expected.map(e => e.value)
+              expected: expected.map((e) => e.value),
             });
           }
         }
@@ -105,8 +110,8 @@ function runBenchmark(cases: BenchmarkCase[], debugCategory?: EntityType): Bench
             fnDetails.push({
               category: cat,
               input: tc.input.substring(0, 100),
-              expected: expected[j].value,
-              detected: detectedCat.map(d => d.value)
+              expected: expected[j]!.value,
+              detected: detectedCat.map((d) => d.value),
             });
           }
         }
@@ -133,11 +138,11 @@ function runBenchmark(cases: BenchmarkCase[], debugCategory?: EntityType): Bench
   }
 
   // Calculate precision, recall, F1
-  return categories.map(cat => {
+  return categories.map((cat) => {
     const { tp, fp, fn } = results.get(cat)!;
     const precision = tp + fp > 0 ? tp / (tp + fp) : 1;
     const recall = tp + fn > 0 ? tp / (tp + fn) : 1;
-    const f1 = precision + recall > 0 ? 2 * precision * recall / (precision + recall) : 1;
+    const f1 = precision + recall > 0 ? (2 * precision * recall) / (precision + recall) : 1;
     return { category: cat, tp, fp, fn, precision, recall, f1 };
   });
 }
@@ -147,21 +152,30 @@ function printResults(results: BenchmarkResult[]) {
   console.log('Category        | TP  | FP  | FN  | Precision | Recall  | F1');
   console.log('----------------|-----|-----|-----|-----------|---------|------');
 
-  let globalTP = 0, globalFP = 0, globalFN = 0;
+  let globalTP = 0,
+    globalFP = 0,
+    globalFN = 0;
 
   for (const r of results) {
     globalTP += r.tp;
     globalFP += r.fp;
     globalFN += r.fn;
-    console.log(`${r.category.padEnd(15)} | ${String(r.tp).padStart(3)} | ${String(r.fp).padStart(3)} | ${String(r.fn).padStart(3)} | ${r.precision.toFixed(4).padStart(9)} | ${r.recall.toFixed(4).padStart(7)} | ${r.f1.toFixed(4)}`);
+    console.log(
+      `${r.category.padEnd(15)} | ${String(r.tp).padStart(3)} | ${String(r.fp).padStart(3)} | ${String(r.fn).padStart(3)} | ${r.precision.toFixed(4).padStart(9)} | ${r.recall.toFixed(4).padStart(7)} | ${r.f1.toFixed(4)}`,
+    );
   }
 
   const globalPrecision = globalTP + globalFP > 0 ? globalTP / (globalTP + globalFP) : 1;
   const globalRecall = globalTP + globalFN > 0 ? globalTP / (globalTP + globalFN) : 1;
-  const globalF1 = globalPrecision + globalRecall > 0 ? 2 * globalPrecision * globalRecall / (globalPrecision + globalRecall) : 1;
+  const globalF1 =
+    globalPrecision + globalRecall > 0
+      ? (2 * globalPrecision * globalRecall) / (globalPrecision + globalRecall)
+      : 1;
 
   console.log('----------------|-----|-----|-----|-----------|---------|------');
-  console.log(`${'GLOBAL'.padEnd(15)} | ${String(globalTP).padStart(3)} | ${String(globalFP).padStart(3)} | ${String(globalFN).padStart(3)} | ${globalPrecision.toFixed(4).padStart(9)} | ${globalRecall.toFixed(4).padStart(7)} | ${globalF1.toFixed(4)}`);
+  console.log(
+    `${'GLOBAL'.padEnd(15)} | ${String(globalTP).padStart(3)} | ${String(globalFP).padStart(3)} | ${String(globalFN).padStart(3)} | ${globalPrecision.toFixed(4).padStart(9)} | ${globalRecall.toFixed(4).padStart(7)} | ${globalF1.toFixed(4)}`,
+  );
 
   return { globalPrecision, globalRecall, globalF1 };
 }
@@ -177,185 +191,192 @@ const BENCHMARK_CASES: BenchmarkCase[] = [
   {
     input: 'Contact alice@example.com for details.',
     expected: [{ type: 'email', value: 'alice@example.com', start: 8, end: 25 }],
-    description: 'Basic email detection'
+    description: 'Basic email detection',
   },
   {
     input: 'Email: bob.smith@work.co.uk and jane.doe@company.org',
     expected: [
       { type: 'email', value: 'bob.smith@work.co.uk', start: 7, end: 27 },
-      { type: 'email', value: 'jane.doe@company.org', start: 32, end: 52 }
+      { type: 'email', value: 'jane.doe@company.org', start: 32, end: 52 },
     ],
-    description: 'Multiple emails with subdomains'
+    description: 'Multiple emails with subdomains',
   },
   {
     input: 'Test a+b@x.com a@x.com A@X.COM',
     expected: [
       { type: 'email', value: 'a+b@x.com', start: 5, end: 14 },
       { type: 'email', value: 'a@x.com', start: 15, end: 22 },
-      { type: 'email', value: 'A@X.COM', start: 23, end: 30 }
+      { type: 'email', value: 'A@X.COM', start: 23, end: 30 },
     ],
-    description: 'Plus tag, case variants'
+    description: 'Plus tag, case variants',
   },
   {
     input: 'user.name+tag@sub.domain.example.com',
     expected: [{ type: 'email', value: 'user.name+tag@sub.domain.example.com', start: 0, end: 38 }],
-    description: 'Complex subdomain with plus tag'
+    description: 'Complex subdomain with plus tag',
   },
   {
     input: '"quoted@local"@example.com',
     expected: [{ type: 'email', value: '"quoted@local"@example.com', start: 0, end: 24 }],
-    description: 'Quoted local part'
+    description: 'Quoted local part',
   },
   {
     input: 'email-with-dash@example-domain.com',
     expected: [{ type: 'email', value: 'email-with-dash@example-domain.com', start: 0, end: 34 }],
-    description: 'Hyphens in local and domain'
+    description: 'Hyphens in local and domain',
   },
   {
     input: 'test123@test123.com',
     expected: [{ type: 'email', value: 'test123@test123.com', start: 0, end: 19 }],
-    description: 'Numeric in local and domain'
+    description: 'Numeric in local and domain',
   },
   {
     input: 'a@b.co',
     expected: [{ type: 'email', value: 'a@b.co', start: 0, end: 6 }],
-    description: 'Minimal valid email'
+    description: 'Minimal valid email',
   },
   {
     input: 'user@[IPv6:2001:db8::1]',
     expected: [], // Not supported by our regex
-    description: 'IP literal email (not supported)'
+    description: 'IP literal email (not supported)',
   },
   {
     input: 'invalid@.com',
     expected: [], // Invalid - domain starts with dot
-    description: 'Invalid domain starting with dot'
+    description: 'Invalid domain starting with dot',
   },
   {
     input: 'invalid@com',
     expected: [], // Invalid - no TLD
-    description: 'Invalid email without TLD'
+    description: 'Invalid email without TLD',
   },
   {
     input: 'notanemail@',
     expected: [],
-    description: 'Incomplete email'
+    description: 'Incomplete email',
   },
   {
     input: 'hello@world@example.com',
     expected: [{ type: 'email', value: 'world@example.com', start: 6, end: 21 }],
-    description: 'Multiple @ - only last valid'
+    description: 'Multiple @ - only last valid',
   },
   {
     input: 'test..double@example.com',
     expected: [], // Double dot in local part
-    description: 'Double dot in local (invalid)'
+    description: 'Double dot in local (invalid)',
   },
   {
     input: 'test@example..com',
     expected: [], // Double dot in domain
-    description: 'Double dot in domain (invalid)'
+    description: 'Double dot in domain (invalid)',
   },
   {
     input: '.test@example.com',
     expected: [], // Leading dot
-    description: 'Leading dot in local (invalid)'
+    description: 'Leading dot in local (invalid)',
   },
   {
     input: 'test.@example.com',
     expected: [], // Trailing dot
-    description: 'Trailing dot in local (invalid)'
+    description: 'Trailing dot in local (invalid)',
   },
   {
     input: 'user@sub.example.com.uk',
     expected: [{ type: 'email', value: 'user@sub.example.com.uk', start: 0, end: 23 }],
-    description: 'Multi-level TLD'
+    description: 'Multi-level TLD',
   },
   {
     input: 'Contact: alice@example.com, bob@test.org; charlie@demo.net',
     expected: [
       { type: 'email', value: 'alice@example.com', start: 9, end: 26 },
       { type: 'email', value: 'bob@test.org', start: 28, end: 40 },
-      { type: 'email', value: 'charlie@demo.net', start: 42, end: 58 }
+      { type: 'email', value: 'charlie@demo.net', start: 42, end: 58 },
     ],
-    description: 'Multiple emails with punctuation'
+    description: 'Multiple emails with punctuation',
   },
   {
     input: 'Email: user+newsletter@shop.example.co.uk',
     expected: [{ type: 'email', value: 'user+newsletter@shop.example.co.uk', start: 7, end: 42 }],
-    description: 'Plus tag with multi-level domain'
+    description: 'Plus tag with multi-level domain',
   },
   {
     input: 'Admin: admin@server.local',
     expected: [{ type: 'email', value: 'admin@server.local', start: 7, end: 25 }],
-    description: 'Local domain (single label)'
+    description: 'Local domain (single label)',
   },
   {
     input: 'Test email with unicode: 用户@例子.中国',
     expected: [], // Unicode not in our charset
-    description: 'Unicode email (not supported)'
+    description: 'Unicode email (not supported)',
   },
   {
     input: 'test@123.123.123.123',
     expected: [{ type: 'email', value: 'test@123.123.123.123', start: 0, end: 20 }],
-    description: 'IP address as domain'
+    description: 'IP address as domain',
   },
   {
     input: 'Email user.name@domain.com and user.name@domain.com repeated',
     expected: [
       { type: 'email', value: 'user.name@domain.com', start: 6, end: 26 },
-      { type: 'email', value: 'user.name@domain.com', start: 31, end: 51 }
+      { type: 'email', value: 'user.name@domain.com', start: 31, end: 51 },
     ],
-    description: 'Repeated identical email'
+    description: 'Repeated identical email',
   },
   {
     input: 'Boundary check: xalice@example.comy',
     expected: [], // Embedded in word
-    description: 'Email embedded in word (should not match)'
+    description: 'Email embedded in word (should not match)',
   },
   {
     input: 'Boundary check: alice@example.com.',
     expected: [{ type: 'email', value: 'alice@example.com', start: 16, end: 33 }],
-    description: 'Email followed by period'
+    description: 'Email followed by period',
   },
   {
     input: 'Start: alice@example.com end',
     expected: [{ type: 'email', value: 'alice@example.com', start: 7, end: 24 }],
-    description: 'Email at start of sentence'
+    description: 'Email at start of sentence',
   },
   {
     input: 'End alice@example.com',
     expected: [{ type: 'email', value: 'alice@example.com', start: 4, end: 21 }],
-    description: 'Email at end'
+    description: 'Email at end',
   },
   {
     input: 'Multiple alice@example.com bob@test.com charlie@demo.net done',
     expected: [
       { type: 'email', value: 'alice@example.com', start: 9, end: 26 },
       { type: 'email', value: 'bob@test.com', start: 27, end: 39 },
-      { type: 'email', value: 'charlie@demo.net', start: 40, end: 56 }
+      { type: 'email', value: 'charlie@demo.net', start: 40, end: 56 },
     ],
-    description: 'Three emails in sequence'
+    description: 'Three emails in sequence',
   },
   {
-    input: 'Special chars: user!#$%&\'*+/=?^_`{|}~-@example.com',
-    expected: [{ type: 'email', value: 'user!#$%&\'*+/=?^_`{|}~-@example.com', start: 15, end: 49 }],
-    description: 'All allowed special chars in local part'
+    input: "Special chars: user!#$%&'*+/=?^_`{|}~-@example.com",
+    expected: [{ type: 'email', value: "user!#$%&'*+/=?^_`{|}~-@example.com", start: 15, end: 49 }],
+    description: 'All allowed special chars in local part',
   },
   {
     input: 'Email with underscore: user_name@domain.com',
     expected: [{ type: 'email', value: 'user_name@domain.com', start: 19, end: 39 }],
-    description: 'Underscore in local part'
+    description: 'Underscore in local part',
   },
   {
     input: 'Email with percent: user%name@domain.com',
     expected: [{ type: 'email', value: 'user%name@domain.com', start: 18, end: 38 }],
-    description: 'Percent in local part'
+    description: 'Percent in local part',
   },
   {
     input: 'Long email: ' + 'a'.repeat(64) + '@' + 'b'.repeat(100) + '.com',
-    expected: [{ type: 'email', value: 'a'.repeat(64) + '@' + 'b'.repeat(100) + '.com', start: 12, end: 12 + 64 + 1 + 100 + 4 }],
-    description: 'Very long email (within RFC limits)'
+    expected: [
+      {
+        type: 'email',
+        value: 'a'.repeat(64) + '@' + 'b'.repeat(100) + '.com',
+        start: 12,
+        end: 12 + 64 + 1 + 100 + 4,
+      },
+    ],
+    description: 'Very long email (within RFC limits)',
   },
 
   // ------------------------------------------------------------
@@ -364,173 +385,173 @@ const BENCHMARK_CASES: BenchmarkCase[] = [
   {
     input: 'Call +91 98765 43210 for help.',
     expected: [{ type: 'phone', value: '+91 98765 43210', start: 5, end: 19 }],
-    description: 'Indian mobile with spaces'
+    description: 'Indian mobile with spaces',
   },
   {
     input: 'Mobile: +91-9876543210',
     expected: [{ type: 'phone', value: '+91-9876543210', start: 8, end: 22 }],
-    description: 'Indian mobile with dash'
+    description: 'Indian mobile with dash',
   },
   {
     input: 'Local: 098765 43210',
     expected: [{ type: 'phone', value: '098765 43210', start: 7, end: 19 }],
-    description: 'Indian local format'
+    description: 'Indian local format',
   },
   {
     input: 'US: +1 415 555 0132',
     expected: [{ type: 'phone', value: '+1 415 555 0132', start: 4, end: 18 }],
-    description: 'US phone number'
+    description: 'US phone number',
   },
   {
     input: 'UK: +44 20 7946 0958',
     expected: [{ type: 'phone', value: '+44 20 7946 0958', start: 4, end: 20 }],
-    description: 'UK phone number'
+    description: 'UK phone number',
   },
   {
     input: 'India landline: 020 7946 0958',
     expected: [{ type: 'phone', value: '020 7946 0958', start: 16, end: 28 }],
-    description: 'Indian landline'
+    description: 'Indian landline',
   },
   {
     input: 'Multiple: +91 98765 43210 and +1 415 555 0132',
     expected: [
       { type: 'phone', value: '+91 98765 43210', start: 10, end: 24 },
-      { type: 'phone', value: '+1 415 555 0132', start: 29, end: 43 }
+      { type: 'phone', value: '+1 415 555 0132', start: 29, end: 43 },
     ],
-    description: 'Multiple phones different countries'
+    description: 'Multiple phones different countries',
   },
   {
     input: 'No space: +919876543210',
     expected: [{ type: 'phone', value: '+919876543210', start: 9, end: 22 }],
-    description: 'Indian mobile no space'
+    description: 'Indian mobile no space',
   },
   {
     input: 'With parens: +1 (415) 555-0132',
     expected: [{ type: 'phone', value: '+1 (415) 555-0132', start: 11, end: 27 }],
-    description: 'US with parentheses'
+    description: 'US with parentheses',
   },
   {
     input: 'Extension: +1 415 555 0132 x123',
     expected: [{ type: 'phone', value: '+1 415 555 0132', start: 11, end: 25 }],
-    description: 'Phone with extension (extension not captured)'
+    description: 'Phone with extension (extension not captured)',
   },
   {
     input: 'Short: 12345',
     expected: [],
-    description: 'Too short - not a phone'
+    description: 'Too short - not a phone',
   },
   {
     input: 'Order 12345 qty 42',
     expected: [],
-    description: 'Harmless numbers not phones'
+    description: 'Harmless numbers not phones',
   },
   {
     input: 'Australia: +61 412 345 678',
     expected: [{ type: 'phone', value: '+61 412 345 678', start: 11, end: 24 }],
-    description: 'Australian mobile'
+    description: 'Australian mobile',
   },
   {
     input: 'Germany: +49 30 12345678',
     expected: [{ type: 'phone', value: '+49 30 12345678', start: 9, end: 23 }],
-    description: 'German landline'
+    description: 'German landline',
   },
   {
     input: 'Japan: +81 3 1234 5678',
     expected: [{ type: 'phone', value: '+81 3 1234 5678', start: 7, end: 20 }],
-    description: 'Japanese phone'
+    description: 'Japanese phone',
   },
   {
     input: 'Brazil: +55 11 98765 4321',
     expected: [{ type: 'phone', value: '+55 11 98765 4321', start: 8, end: 22 }],
-    description: 'Brazilian mobile'
+    description: 'Brazilian mobile',
   },
   {
     input: 'Canada: +1 604 555 0199',
     expected: [{ type: 'phone', value: '+1 604 555 0199', start: 8, end: 22 }],
-    description: 'Canadian phone'
+    description: 'Canadian phone',
   },
   {
     input: 'France: +33 1 23 45 67 89',
     expected: [{ type: 'phone', value: '+33 1 23 45 67 89', start: 8, end: 23 }],
-    description: 'French phone'
+    description: 'French phone',
   },
   {
     input: 'China: +86 10 1234 5678',
     expected: [{ type: 'phone', value: '+86 10 1234 5678', start: 7, end: 20 }],
-    description: 'Chinese landline'
+    description: 'Chinese landline',
   },
   {
     input: 'Russia: +7 495 123 45 67',
     expected: [{ type: 'phone', value: '+7 495 123 45 67', start: 8, end: 21 }],
-    description: 'Russian phone'
+    description: 'Russian phone',
   },
   {
     input: 'South Africa: +27 21 123 4567',
     expected: [{ type: 'phone', value: '+27 21 123 4567', start: 14, end: 27 }],
-    description: 'South African phone'
+    description: 'South African phone',
   },
   {
     input: 'UAE: +971 4 123 4567',
     expected: [{ type: 'phone', value: '+971 4 123 4567', start: 5, end: 18 }],
-    description: 'UAE phone'
+    description: 'UAE phone',
   },
   {
     input: 'Singapore: +65 6123 4567',
     expected: [{ type: 'phone', value: '+65 6123 4567', start: 11, end: 23 }],
-    description: 'Singapore phone'
+    description: 'Singapore phone',
   },
   {
     input: 'Hong Kong: +852 9123 4567',
     expected: [{ type: 'phone', value: '+852 9123 4567', start: 11, end: 23 }],
-    description: 'Hong Kong phone (valid mobile)'
+    description: 'Hong Kong phone (valid mobile)',
   },
   {
     input: 'Toll free: +1 800 555 0199',
     expected: [{ type: 'phone', value: '+1 800 555 0199', start: 11, end: 25 }],
-    description: 'US toll-free'
+    description: 'US toll-free',
   },
   {
     input: 'Emergency: 911',
     expected: [],
-    description: 'Emergency number not detected'
+    description: 'Emergency number not detected',
   },
   {
     input: 'Date-like: 2026-11-27',
     expected: [],
-    description: 'Date not detected as phone'
+    description: 'Date not detected as phone',
   },
   {
     input: 'Credit card: 4111 1111 1111 1111',
     expected: [],
-    description: 'Credit card not detected as phone'
+    description: 'Credit card not detected as phone',
   },
   {
     input: 'IP-like: 192.168.1.1',
     expected: [],
-    description: 'IPv4 not detected as phone'
+    description: 'IPv4 not detected as phone',
   },
   {
     input: 'Repeated: +91 98765 43210 and +91 98765 43210 again',
     expected: [
       { type: 'phone', value: '+91 98765 43210', start: 10, end: 24 },
-      { type: 'phone', value: '+91 98765 43210', start: 33, end: 47 }
+      { type: 'phone', value: '+91 98765 43210', start: 33, end: 47 },
     ],
-    description: 'Repeated same phone'
+    description: 'Repeated same phone',
   },
   {
     input: 'Mobile: +919876543210 (no space)',
     expected: [{ type: 'phone', value: '+919876543210', start: 8, end: 21 }],
-    description: 'Indian mobile no space at all'
+    description: 'Indian mobile no space at all',
   },
   {
     input: 'Mixed: +91 98765-43210',
     expected: [{ type: 'phone', value: '+91 98765-43210', start: 6, end: 20 }],
-    description: 'Mixed separators'
+    description: 'Mixed separators',
   },
   {
     input: 'With country name: India +91 98765 43210',
     expected: [{ type: 'phone', value: '+91 98765 43210', start: 12, end: 26 }],
-    description: 'Phone after country name'
+    description: 'Phone after country name',
   },
 
   // ------------------------------------------------------------
@@ -539,117 +560,117 @@ const BENCHMARK_CASES: BenchmarkCase[] = [
   {
     input: 'Server at 192.168.1.42',
     expected: [{ type: 'ipv4', value: '192.168.1.42', start: 10, end: 22 }],
-    description: 'Private IPv4'
+    description: 'Private IPv4',
   },
   {
     input: 'DNS: 8.8.8.8 and 1.1.1.1',
     expected: [
       { type: 'ipv4', value: '8.8.8.8', start: 5, end: 12 },
-      { type: 'ipv4', value: '1.1.1.1', start: 17, end: 24 }
+      { type: 'ipv4', value: '1.1.1.1', start: 17, end: 24 },
     ],
-    description: 'Public DNS servers'
+    description: 'Public DNS servers',
   },
   {
     input: 'Gateway 172.16.254.3',
     expected: [{ type: 'ipv4', value: '172.16.254.3', start: 8, end: 20 }],
-    description: 'Private gateway'
+    description: 'Private gateway',
   },
   {
     input: 'Loopback 127.0.0.1',
     expected: [{ type: 'ipv4', value: '127.0.0.1', start: 9, end: 18 }],
-    description: 'Loopback address'
+    description: 'Loopback address',
   },
   {
     input: 'Zero: 0.0.0.0',
     expected: [{ type: 'ipv4', value: '0.0.0.0', start: 6, end: 13 }],
-    description: 'Zero address'
+    description: 'Zero address',
   },
   {
     input: 'Broadcast: 255.255.255.255',
     expected: [{ type: 'ipv4', value: '255.255.255.255', start: 11, end: 26 }],
-    description: 'Broadcast address'
+    description: 'Broadcast address',
   },
   {
     input: 'Invalid: 999.999.1.1',
     expected: [],
-    description: 'Invalid octets > 255'
+    description: 'Invalid octets > 255',
   },
   {
     input: 'Invalid: 256.1.1.1',
     expected: [],
-    description: 'Invalid octet 256'
+    description: 'Invalid octet 256',
   },
   {
     input: 'Invalid: 1.2.3',
     expected: [],
-    description: 'Only 3 octets'
+    description: 'Only 3 octets',
   },
   {
     input: 'Invalid: 1.2.3.4.5',
     expected: [],
-    description: '5 octets'
+    description: '5 octets',
   },
   {
     input: 'Leading zero: 01.2.3.4',
     expected: [],
-    description: 'Leading zero in octet'
+    description: 'Leading zero in octet',
   },
   {
     input: 'Multiple: 10.0.0.1 and 192.168.1.1',
     expected: [
       { type: 'ipv4', value: '10.0.0.1', start: 10, end: 18 },
-      { type: 'ipv4', value: '192.168.1.1', start: 23, end: 35 }
+      { type: 'ipv4', value: '192.168.1.1', start: 23, end: 35 },
     ],
-    description: 'Multiple IPv4 addresses'
+    description: 'Multiple IPv4 addresses',
   },
   {
     input: 'In text: server 192.168.1.1 reached',
     expected: [{ type: 'ipv4', value: '192.168.1.1', start: 15, end: 27 }],
-    description: 'IPv4 embedded in sentence'
+    description: 'IPv4 embedded in sentence',
   },
   {
     input: 'Version: 1.2.3.4',
     expected: [{ type: 'ipv4', value: '1.2.3.4', start: 9, end: 16 }],
-    description: 'Version number looks like IPv4 (detected)'
+    description: 'Version number looks like IPv4 (detected)',
   },
   {
     input: 'CIDR: 192.168.1.0/24',
     expected: [{ type: 'ipv4', value: '192.168.1.0', start: 6, end: 16 }],
-    description: 'CIDR notation (only IP part)'
+    description: 'CIDR notation (only IP part)',
   },
   {
     input: 'With port: 192.168.1.1:8080',
     expected: [{ type: 'ipv4', value: '192.168.1.1', start: 11, end: 23 }],
-    description: 'IP with port'
+    description: 'IP with port',
   },
   {
     input: 'Octal-like: 0177.0.0.1',
     expected: [], // Leading zeros
-    description: 'Octal-like with leading zeros rejected'
+    description: 'Octal-like with leading zeros rejected',
   },
   {
     input: 'Hex-like: 0xC0.0xA8.0x01.0x01',
     expected: [], // Not valid dotted quad
-    description: 'Hex notation not detected'
+    description: 'Hex notation not detected',
   },
   {
     input: 'Private ranges: 10.0.0.1, 172.16.0.1, 192.168.0.1',
     expected: [
       { type: 'ipv4', value: '10.0.0.1', start: 16, end: 24 },
       { type: 'ipv4', value: '172.16.0.1', start: 26, end: 36 },
-      { type: 'ipv4', value: '192.168.0.1', start: 38, end: 49 }
+      { type: 'ipv4', value: '192.168.0.1', start: 38, end: 49 },
     ],
-    description: 'All three private ranges'
+    description: 'All three private ranges',
   },
   {
     input: 'Link-local: 169.254.1.1',
     expected: [{ type: 'ipv4', value: '169.254.1.1', start: 12, end: 23 }],
-    description: 'Link-local address'
+    description: 'Link-local address',
   },
   {
     input: 'TEST-NET: 192.0.2.1',
     expected: [{ type: 'ipv4', value: '192.0.2.1', start: 10, end: 19 }],
-    description: 'TEST-NET address'
+    description: 'TEST-NET address',
   },
 
   // ------------------------------------------------------------
@@ -658,133 +679,133 @@ const BENCHMARK_CASES: BenchmarkCase[] = [
   {
     input: 'Loopback ::1',
     expected: [{ type: 'ipv6', value: '::1', start: 9, end: 12 }],
-    description: 'IPv6 loopback'
+    description: 'IPv6 loopback',
   },
   {
     input: 'Unspecified ::',
     expected: [{ type: 'ipv6', value: '::', start: 12, end: 14 }],
-    description: 'Unspecified address'
+    description: 'Unspecified address',
   },
   {
     input: 'Documentation 2001:db8::1',
     expected: [{ type: 'ipv6', value: '2001:db8::1', start: 14, end: 25 }],
-    description: 'Documentation prefix'
+    description: 'Documentation prefix',
   },
   {
     input: 'Full form 2001:0db8:0000:0000:0000:ff00:0042:8329',
     expected: [{ type: 'ipv6', value: '2001:0db8:0000:0000:0000:ff00:0042:8329', start: 10, end: 50 }],
-    description: 'Full uncompressed form'
+    description: 'Full uncompressed form',
   },
   {
     input: 'Link-local fe80::a634:d9ff:fec9:1b7f',
     expected: [{ type: 'ipv6', value: 'fe80::a634:d9ff:fec9:1b7f', start: 11, end: 38 }],
-    description: 'Link-local address'
+    description: 'Link-local address',
   },
   {
     input: 'IPv4-mapped ::ffff:192.0.2.128',
     expected: [{ type: 'ipv6', value: '::ffff:192.0.2.128', start: 12, end: 32 }],
-    description: 'IPv4-mapped IPv6'
+    description: 'IPv4-mapped IPv6',
   },
   {
     input: 'IPv4-compat ::192.0.2.128',
     expected: [{ type: 'ipv6', value: '::192.0.2.128', start: 12, end: 27 }],
-    description: 'IPv4-compatible (deprecated but valid)'
+    description: 'IPv4-compatible (deprecated but valid)',
   },
   {
     input: '6to4: 2002:c0a8:101::1',
     expected: [{ type: 'ipv6', value: '2002:c0a8:101::1', start: 6, end: 22 }],
-    description: '6to4 address'
+    description: '6to4 address',
   },
   {
     input: 'Teredo: 2001:0:5ef5:79fd:1234:5678:9abc:def0',
     expected: [{ type: 'ipv6', value: '2001:0:5ef5:79fd:1234:5678:9abc:def0', start: 8, end: 48 }],
-    description: 'Teredo address'
+    description: 'Teredo address',
   },
   {
     input: 'Multiple: ::1 and fe80::1',
     expected: [
       { type: 'ipv6', value: '::1', start: 10, end: 13 },
-      { type: 'ipv6', value: 'fe80::1', start: 18, end: 25 }
+      { type: 'ipv6', value: 'fe80::1', start: 18, end: 25 },
     ],
-    description: 'Multiple IPv6 addresses'
+    description: 'Multiple IPv6 addresses',
   },
   {
     input: 'Compressed zeros 2001:db8::',
     expected: [{ type: 'ipv6', value: '2001:db8::', start: 17, end: 27 }],
-    description: 'Trailing zero compression'
+    description: 'Trailing zero compression',
   },
   {
     input: 'Leading zeros 0:0:0:0:0:0:0:1',
     expected: [{ type: 'ipv6', value: '0:0:0:0:0:0:0:1', start: 14, end: 31 }],
-    description: 'Expanded loopback'
+    description: 'Expanded loopback',
   },
   {
     input: 'Mixed case 2001:DB8::1',
     expected: [{ type: 'ipv6', value: '2001:DB8::1', start: 12, end: 23 }],
-    description: 'Uppercase hex'
+    description: 'Uppercase hex',
   },
   {
     input: 'Invalid: 1::2::3',
     expected: [],
-    description: 'Double compression invalid'
+    description: 'Double compression invalid',
   },
   {
     input: 'Invalid: 12345::',
     expected: [],
-    description: 'Hextet too long'
+    description: 'Hextet too long',
   },
   {
     input: 'Invalid: ::ffff:999.1.1.1',
     expected: [],
-    description: 'Invalid IPv4 in mapped'
+    description: 'Invalid IPv4 in mapped',
   },
   {
     input: 'Invalid: 1:2:3:4:5:6:7:8:9',
     expected: [],
-    description: 'Too many hextets'
+    description: 'Too many hextets',
   },
   {
     input: 'Invalid: 1:2:3:4:5:6:7',
     expected: [], // Only 7 hextets, no ::
-    description: 'Too few hextets without compression'
+    description: 'Too few hextets without compression',
   },
   {
     input: 'With zone: fe80::1%eth0',
     expected: [], // Zone IDs not supported
-    description: 'Zone identifier not supported'
+    description: 'Zone identifier not supported',
   },
   {
     input: 'Bracketed: [::1]',
     expected: [{ type: 'ipv6', value: '::1', start: 10, end: 13 }],
-    description: 'Bracketed IPv6'
+    description: 'Bracketed IPv6',
   },
   {
     input: 'With port: [::1]:8080',
     expected: [{ type: 'ipv6', value: '::1', start: 10, end: 13 }],
-    description: 'Bracketed IPv6 with port'
+    description: 'Bracketed IPv6 with port',
   },
   {
     input: 'Repeated ::1 and ::1 again',
     expected: [
       { type: 'ipv6', value: '::1', start: 9, end: 12 },
-      { type: 'ipv6', value: '::1', start: 19, end: 22 }
+      { type: 'ipv6', value: '::1', start: 19, end: 22 },
     ],
-    description: 'Repeated loopback'
+    description: 'Repeated loopback',
   },
   {
     input: 'Multicast: ff02::1',
     expected: [{ type: 'ipv6', value: 'ff02::1', start: 11, end: 18 }],
-    description: 'Multicast address'
+    description: 'Multicast address',
   },
   {
     input: 'Unique local: fd12:3456:789a::1',
     expected: [{ type: 'ipv6', value: 'fd12:3456:789a::1', start: 14, end: 31 }],
-    description: 'Unique local address'
+    description: 'Unique local address',
   },
   {
     input: 'Benchmark: 2001:db8:0:0:0:ff00:42:8329',
     expected: [{ type: 'ipv6', value: '2001:db8:0:0:0:ff00:42:8329', start: 11, end: 42 }],
-    description: 'Partially compressed benchmark address'
+    description: 'Partially compressed benchmark address',
   },
 
   // ------------------------------------------------------------
@@ -793,103 +814,103 @@ const BENCHMARK_CASES: BenchmarkCase[] = [
   {
     input: 'PAN: ABCDE1234F',
     expected: [{ type: 'pan', value: 'ABCDE1234F', start: 5, end: 15 }],
-    description: 'Standard PAN format'
+    description: 'Standard PAN format',
   },
   {
     input: 'Lowercase: abcde1234f',
     expected: [{ type: 'pan', value: 'abcde1234f', start: 11, end: 21 }],
-    description: 'Lowercase PAN'
+    description: 'Lowercase PAN',
   },
   {
     input: 'Mixed: AbCdE1234F',
     expected: [{ type: 'pan', value: 'AbCdE1234F', start: 7, end: 17 }],
-    description: 'Mixed case PAN'
+    description: 'Mixed case PAN',
   },
   {
     input: 'Multiple: ABCDE1234F and BNZAA2318Q',
     expected: [
       { type: 'pan', value: 'ABCDE1234F', start: 10, end: 20 },
-      { type: 'pan', value: 'BNZAA2318Q', start: 25, end: 35 }
+      { type: 'pan', value: 'BNZAA2318Q', start: 25, end: 35 },
     ],
-    description: 'Two different PANs'
+    description: 'Two different PANs',
   },
   {
     input: 'Repeated: ABCDE1234F abcde1234f',
     expected: [
       { type: 'pan', value: 'ABCDE1234F', start: 10, end: 20 },
-      { type: 'pan', value: 'abcde1234f', start: 21, end: 31 }
+      { type: 'pan', value: 'abcde1234f', start: 21, end: 31 },
     ],
-    description: 'Repeated PAN case variants'
+    description: 'Repeated PAN case variants',
   },
   {
     input: 'Holder P: ABCDP1234F',
     expected: [{ type: 'pan', value: 'ABCDP1234F', start: 10, end: 20 }],
-    description: 'Individual holder (P)'
+    description: 'Individual holder (P)',
   },
   {
     input: 'Holder C: ABCDC1234F',
     expected: [{ type: 'pan', value: 'ABCDC1234F', start: 10, end: 20 }],
-    description: 'Company holder (C)'
+    description: 'Company holder (C)',
   },
   {
     input: 'Holder H: ABCDH1234F',
     expected: [{ type: 'pan', value: 'ABCDH1234F', start: 10, end: 20 }],
-    description: 'HUF holder (H)'
+    description: 'HUF holder (H)',
   },
   {
     input: 'Holder F: ABCDF1234F',
     expected: [{ type: 'pan', value: 'ABCDF1234F', start: 10, end: 20 }],
-    description: 'Firm holder (F)'
+    description: 'Firm holder (F)',
   },
   {
     input: 'Holder A: ABCDA1234F',
     expected: [{ type: 'pan', value: 'ABCDA1234F', start: 10, end: 20 }],
-    description: 'AOP holder (A)'
+    description: 'AOP holder (A)',
   },
   {
     input: 'Holder T: ABCDT1234F',
     expected: [{ type: 'pan', value: 'ABCDT1234F', start: 10, end: 20 }],
-    description: 'Trust holder (T)'
+    description: 'Trust holder (T)',
   },
   {
     input: 'Holder B: ABCDB1234F',
     expected: [{ type: 'pan', value: 'ABCDB1234F', start: 10, end: 20 }],
-    description: 'BOI holder (B)'
+    description: 'BOI holder (B)',
   },
   {
     input: 'Holder L: ABCDL1234F',
     expected: [{ type: 'pan', value: 'ABCDL1234F', start: 10, end: 20 }],
-    description: 'Local authority (L)'
+    description: 'Local authority (L)',
   },
   {
     input: 'Holder J: ABCDJ1234F',
     expected: [{ type: 'pan', value: 'ABCDJ1234F', start: 10, end: 20 }],
-    description: 'Artificial juridical (J)'
+    description: 'Artificial juridical (J)',
   },
   {
     input: 'Holder G: ABCDG1234F',
     expected: [{ type: 'pan', value: 'ABCDG1234F', start: 10, end: 20 }],
-    description: 'Government (G)'
+    description: 'Government (G)',
   },
   {
     input: 'Invalid 4th: ABCDZ1234F',
     expected: [{ type: 'pan', value: 'ABCDZ1234F', start: 0, end: 10 }], // Still matches format
-    description: 'Invalid 4th char but format matches (no validation beyond format)'
+    description: 'Invalid 4th char but format matches (no validation beyond format)',
   },
   {
     input: 'Too short: ABCDE123F',
     expected: [],
-    description: 'Too short (9 chars)'
+    description: 'Too short (9 chars)',
   },
   {
     input: 'Too long: ABCDE12345F',
     expected: [],
-    description: 'Too long (11 chars)'
+    description: 'Too long (11 chars)',
   },
   {
     input: 'Wrong pattern: 12345ABCDE',
     expected: [],
-    description: 'Digits first (wrong pattern)'
+    description: 'Digits first (wrong pattern)',
   },
 
   // ------------------------------------------------------------
@@ -898,108 +919,108 @@ const BENCHMARK_CASES: BenchmarkCase[] = [
   {
     input: 'Aadhaar: 2345 6789 0124',
     expected: [{ type: 'aadhaar', value: '2345 6789 0124', start: 9, end: 23 }],
-    description: 'Space-separated Aadhaar'
+    description: 'Space-separated Aadhaar',
   },
   {
     input: 'Aadhaar: 2345-6789-0124',
     expected: [{ type: 'aadhaar', value: '2345-6789-0124', start: 9, end: 23 }],
-    description: 'Dash-separated Aadhaar'
+    description: 'Dash-separated Aadhaar',
   },
   {
     input: 'Aadhaar: 987654321096',
     expected: [{ type: 'aadhaar', value: '987654321096', start: 9, end: 21 }],
-    description: 'Contiguous 12-digit Aadhaar'
+    description: 'Contiguous 12-digit Aadhaar',
   },
   {
     input: 'Valid checksum: 234567890124',
     expected: [{ type: 'aadhaar', value: '234567890124', start: 15, end: 27 }],
-    description: 'Verhoeff-valid Aadhaar'
+    description: 'Verhoeff-valid Aadhaar',
   },
   {
     input: 'Valid checksum: 567890123458',
     expected: [{ type: 'aadhaar', value: '567890123458', start: 15, end: 27 }],
-    description: 'Another Verhoeff-valid Aadhaar'
+    description: 'Another Verhoeff-valid Aadhaar',
   },
   {
     input: 'Invalid checksum: 234567890123',
     expected: [{ type: 'aadhaar', value: '234567890123', start: 16, end: 28 }],
-    description: 'Format match but invalid checksum (unverified)'
+    description: 'Format match but invalid checksum (unverified)',
   },
   {
     input: 'Starts with 0: 012345678901',
     expected: [],
-    description: 'Rejected - starts with 0'
+    description: 'Rejected - starts with 0',
   },
   {
     input: 'Starts with 1: 112345678901',
     expected: [],
-    description: 'Rejected - starts with 1'
+    description: 'Rejected - starts with 1',
   },
   {
     input: 'Mixed separators: 2345 6789-0124',
     expected: [], // Mixed separators rejected
-    description: 'Mixed separators rejected'
+    description: 'Mixed separators rejected',
   },
   {
     input: 'Embedded: 12342345678901234',
     expected: [], // Embedded in longer digits
-    description: 'Embedded in longer number rejected'
+    description: 'Embedded in longer number rejected',
   },
   {
     input: 'Multiple: 2345 6789 0124 and 987654321096',
     expected: [
       { type: 'aadhaar', value: '2345 6789 0124', start: 10, end: 24 },
-      { type: 'aadhaar', value: '987654321096', start: 29, end: 41 }
+      { type: 'aadhaar', value: '987654321096', start: 29, end: 41 },
     ],
-    description: 'Multiple Aadhaar formats'
+    description: 'Multiple Aadhaar formats',
   },
   {
     input: 'Repeated: 2345 6789 0124 2345-6789-0124',
     expected: [
       { type: 'aadhaar', value: '2345 6789 0124', start: 10, end: 24 },
-      { type: 'aadhaar', value: '2345-6789-0124', start: 25, end: 39 }
+      { type: 'aadhaar', value: '2345-6789-0124', start: 25, end: 39 },
     ],
-    description: 'Repeated with different separators'
+    description: 'Repeated with different separators',
   },
   {
     input: 'Invalid first digit: 23456789012',
     expected: [], // Only 11 digits
-    description: 'Only 11 digits'
+    description: 'Only 11 digits',
   },
   {
     input: 'Too long: 2345678901234',
     expected: [],
-    description: '13 digits'
+    description: '13 digits',
   },
   {
     input: 'With spaces: 2 3 4 5 6 7 8 9 0 1 2 4',
     expected: [], // Single spaces between every digit
-    description: 'Excessive separators'
+    description: 'Excessive separators',
   },
   {
     input: 'Phone not Aadhaar: +919876543210',
     expected: [],
-    description: 'Phone number not detected as Aadhaar'
+    description: 'Phone number not detected as Aadhaar',
   },
   {
     input: 'Card not Aadhaar: 4111111111111111',
     expected: [],
-    description: 'Credit card not detected as Aadhaar'
+    description: 'Credit card not detected as Aadhaar',
   },
   {
     input: 'Harmless: 234567890123',
     expected: [{ type: 'aadhaar', value: '234567890123', start: 9, end: 21 }],
-    description: 'Format match but invalid checksum (unverified)'
+    description: 'Format match but invalid checksum (unverified)',
   },
   {
     input: 'Valid: 2363 (classic Verhoeff example 4-digit)',
     expected: [], // Too short
-    description: 'Classic Verhoeff example too short'
+    description: 'Classic Verhoeff example too short',
   },
   {
     input: 'Boundary: aadhaar 234567890124 done',
     expected: [{ type: 'aadhaar', value: '234567890124', start: 8, end: 20 }],
-    description: 'Aadhaar with word boundaries'
+    description: 'Aadhaar with word boundaries',
   },
 
   // ------------------------------------------------------------
@@ -1008,138 +1029,138 @@ const BENCHMARK_CASES: BenchmarkCase[] = [
   {
     input: 'Visa: 4111 1111 1111 1111',
     expected: [{ type: 'credit_card', value: '4111 1111 1111 1111', start: 6, end: 25 }],
-    description: 'Visa test card with spaces'
+    description: 'Visa test card with spaces',
   },
   {
     input: 'Visa: 4111111111111111',
     expected: [{ type: 'credit_card', value: '4111111111111111', start: 6, end: 22 }],
-    description: 'Visa test card contiguous'
+    description: 'Visa test card contiguous',
   },
   {
     input: 'Mastercard: 5555 5555 5555 4444',
     expected: [{ type: 'credit_card', value: '5555 5555 5555 4444', start: 12, end: 31 }],
-    description: 'Mastercard test card'
+    description: 'Mastercard test card',
   },
   {
     input: 'Amex: 3782 822463 10005',
     expected: [{ type: 'credit_card', value: '3782 822463 10005', start: 6, end: 23 }],
-    description: 'Amex test card'
+    description: 'Amex test card',
   },
   {
     input: 'Discover: 6011 1111 1111 1117',
     expected: [{ type: 'credit_card', value: '6011 1111 1111 1117', start: 10, end: 29 }],
-    description: 'Discover test card'
+    description: 'Discover test card',
   },
   {
     input: 'JCB: 3566 0020 2036 0505',
     expected: [{ type: 'credit_card', value: '3566 0020 2036 0505', start: 5, end: 24 }],
-    description: 'JCB test card'
+    description: 'JCB test card',
   },
   {
     input: 'Diners: 3056 9309 0259 04',
     expected: [{ type: 'credit_card', value: '3056 9309 0259 04', start: 8, end: 24 }],
-    description: 'Diners Club test card'
+    description: 'Diners Club test card',
   },
   {
     input: 'Visa 13: 4222 2222 2222 2',
     expected: [{ type: 'credit_card', value: '4222 2222 2222 2', start: 8, end: 23 }],
-    description: '13-digit Visa'
+    description: '13-digit Visa',
   },
   {
     input: 'Invalid Luhn: 4111 1111 1111 1112',
     expected: [],
-    description: 'Luhn failure rejected'
+    description: 'Luhn failure rejected',
   },
   {
     input: 'Invalid Luhn: 4242 4242 4242 4241',
     expected: [],
-    description: 'Stripe test with bad check digit'
+    description: 'Stripe test with bad check digit',
   },
   {
     input: 'Random 16: 1234 5678 9012 3456',
     expected: [],
-    description: 'Random 16-digit (Luhn fail)'
+    description: 'Random 16-digit (Luhn fail)',
   },
   {
     input: 'All same: 1111 1111 1111 1111',
     expected: [], // Luhn fails
-    description: 'All ones (Luhn fail)'
+    description: 'All ones (Luhn fail)',
   },
   {
     input: 'All zero: 0000 0000 0000 0000',
     expected: [], // Luhn passes but filtered by card logic
-    description: 'All zeros (Luhn passes but invalid)'
+    description: 'All zeros (Luhn passes but invalid)',
   },
   {
     input: 'Random 13-19: 9999999999999999',
     expected: [],
-    description: 'All nines (Luhn fail)'
+    description: 'All nines (Luhn fail)',
   },
   {
     input: 'Date not card: 2026-11-27',
     expected: [],
-    description: 'Date not detected as card'
+    description: 'Date not detected as card',
   },
   {
     input: 'Amount not card: 4999.00',
     expected: [],
-    description: 'Currency amount not card'
+    description: 'Currency amount not card',
   },
   {
     input: 'Order not card: 0042',
     expected: [],
-    description: 'Order number not card'
+    description: 'Order number not card',
   },
   {
     input: 'Multiple: 4111 1111 1111 1111 and 5555 5555 5555 4444',
     expected: [
       { type: 'credit_card', value: '4111 1111 1111 1111', start: 10, end: 29 },
-      { type: 'credit_card', value: '5555 5555 5555 4444', start: 34, end: 53 }
+      { type: 'credit_card', value: '5555 5555 5555 4444', start: 34, end: 53 },
     ],
-    description: 'Two different valid cards'
+    description: 'Two different valid cards',
   },
   {
     input: 'Repeated: 4111 1111 1111 1111 4111111111111111',
     expected: [
       { type: 'credit_card', value: '4111 1111 1111 1111', start: 9, end: 28 },
-      { type: 'credit_card', value: '4111111111111111', start: 29, end: 45 }
+      { type: 'credit_card', value: '4111111111111111', start: 29, end: 45 },
     ],
-    description: 'Same card different formatting'
+    description: 'Same card different formatting',
   },
   {
     input: 'Mixed separators: 4111-1111-1111-1111',
     expected: [{ type: 'credit_card', value: '4111-1111-1111-1111', start: 0, end: 23 }],
-    description: 'Dash-separated card'
+    description: 'Dash-separated card',
   },
   {
     input: 'Double separator: 4111--1111--1111--1111',
     expected: [], // Double separator rejected
-    description: 'Double separator rejected'
+    description: 'Double separator rejected',
   },
   {
     input: 'Space in wrong: 411111111111 1111',
     expected: [], // Only one space in middle
-    description: 'Invalid space placement'
+    description: 'Invalid space placement',
   },
   {
     input: 'Short: 4111 1111 1111',
     expected: [], // Only 12 digits
-    description: 'Too short (12 digits)'
+    description: 'Too short (12 digits)',
   },
   {
     input: 'Long: 4111 1111 1111 1111 1',
     expected: [], // 17 digits
-    description: 'Too long (17 digits)'
+    description: 'Too long (17 digits)',
   },
   {
     input: 'In text: card 4111 1111 1111 1111 on file',
     expected: [{ type: 'credit_card', value: '4111 1111 1111 1111', start: 10, end: 29 }],
-    description: 'Card embedded in sentence'
+    description: 'Card embedded in sentence',
   },
   {
     input: 'Not a card: 1234567890123456',
     expected: [], // Luhn fails
-    description: 'Sequential digits (Luhn fail)'
+    description: 'Sequential digits (Luhn fail)',
   },
 
   // ------------------------------------------------------------
@@ -1149,83 +1170,83 @@ const BENCHMARK_CASES: BenchmarkCase[] = [
     input: 'Email and phone: alice@example.com +91 98765 43210',
     expected: [
       { type: 'email', value: 'alice@example.com', start: 17, end: 34 },
-      { type: 'phone', value: '+91 98765 43210', start: 35, end: 49 }
+      { type: 'phone', value: '+91 98765 43210', start: 35, end: 49 },
     ],
-    description: 'Email and phone adjacent'
+    description: 'Email and phone adjacent',
   },
   {
     input: 'IPv4 and IPv6: 192.168.1.1 ::1',
     expected: [
       { type: 'ipv4', value: '192.168.1.1', start: 15, end: 26 },
-      { type: 'ipv6', value: '::1', start: 27, end: 30 }
+      { type: 'ipv6', value: '::1', start: 27, end: 30 },
     ],
-    description: 'IPv4 and IPv6 adjacent'
+    description: 'IPv4 and IPv6 adjacent',
   },
   {
     input: 'PAN and Aadhaar: ABCDE1234F 2345 6789 0124',
     expected: [
       { type: 'pan', value: 'ABCDE1234F', start: 17, end: 27 },
-      { type: 'aadhaar', value: '2345 6789 0124', start: 28, end: 42 }
+      { type: 'aadhaar', value: '2345 6789 0124', start: 28, end: 42 },
     ],
-    description: 'PAN and Aadhaar adjacent'
+    description: 'PAN and Aadhaar adjacent',
   },
   {
     input: 'Card and phone: 4111 1111 1111 1111 +91 98765 43210',
     expected: [
       { type: 'credit_card', value: '4111 1111 1111 1111', start: 16, end: 35 },
-      { type: 'phone', value: '+91 98765 43210', start: 36, end: 50 }
+      { type: 'phone', value: '+91 98765 43210', start: 36, end: 50 },
     ],
-    description: 'Credit card and phone'
+    description: 'Credit card and phone',
   },
   {
     input: 'Phone no-space: +919876543210 (not aadhaar)',
     expected: [{ type: 'phone', value: '+919876543210', start: 0, end: 13 }],
-    description: 'Indian mobile no space not confused with Aadhaar'
+    description: 'Indian mobile no space not confused with Aadhaar',
   },
   {
     input: 'Email in URL: mailto:alice@example.com',
     expected: [{ type: 'email', value: 'alice@example.com', start: 7, end: 24 }],
-    description: 'Email in mailto URL'
+    description: 'Email in mailto URL',
   },
   {
     input: 'IPv6 with port: [::1]:8080',
     expected: [{ type: 'ipv6', value: '::1', start: 1, end: 4 }],
-    description: 'IPv6 with port in brackets'
+    description: 'IPv6 with port in brackets',
   },
   {
     input: 'CIDR: 192.168.1.0/24',
     expected: [{ type: 'ipv4', value: '192.168.1.0', start: 6, end: 16 }],
-    description: 'CIDR notation'
+    description: 'CIDR notation',
   },
   {
     input: 'Version: v1.2.3.4',
     expected: [{ type: 'ipv4', value: '1.2.3.4', start: 8, end: 15 }],
-    description: 'Version number detected as IPv4'
+    description: 'Version number detected as IPv4',
   },
   {
     input: 'MAC-like: 00:11:22:33:44:55',
     expected: [], // Not IPv6
-    description: 'MAC address not detected'
+    description: 'MAC address not detected',
   },
   {
     input: 'UUID: 550e8400-e29b-41d4-a716-446655440000',
     expected: [], // Not any PII type
-    description: 'UUID not detected'
+    description: 'UUID not detected',
   },
   {
     input: 'IBAN: DE89370400440532013000',
     expected: [], // Not credit card (wrong format)
-    description: 'IBAN not detected as card'
+    description: 'IBAN not detected as card',
   },
   {
     input: 'SSN-like: 123-45-6789',
     expected: [], // Not any PII type (but phone detector may match it with default country IN)
-    description: 'US SSN not detected'
+    description: 'US SSN not detected',
   },
   {
     input: 'Date formats: 2026-11-27 11/27/2026 27.11.2026',
     expected: [], // No PII
-    description: 'Various date formats not detected'
+    description: 'Various date formats not detected',
   },
 
   // ------------------------------------------------------------
@@ -1234,92 +1255,96 @@ const BENCHMARK_CASES: BenchmarkCase[] = [
   {
     input: '😀 alice@example.com',
     expected: [{ type: 'email', value: 'alice@example.com', start: 3, end: 20 }],
-    description: 'Emoji before email (2 UTF-16 units)'
+    description: 'Emoji before email (2 UTF-16 units)',
   },
   {
     input: '👨‍👩‍👧‍👦 test@example.com',
     expected: [{ type: 'email', value: 'test@example.com', start: 11, end: 27 }],
-    description: 'Family emoji (11 UTF-16 units) before email'
+    description: 'Family emoji (11 UTF-16 units) before email',
   },
   {
     input: 'Email: test@example.com 😀',
     expected: [{ type: 'email', value: 'test@example.com', start: 7, end: 23 }],
-    description: 'Email before emoji'
+    description: 'Email before emoji',
   },
   {
     input: '中文 test@example.com',
     expected: [{ type: 'email', value: 'test@example.com', start: 5, end: 21 }],
-    description: 'Chinese chars before email'
+    description: 'Chinese chars before email',
   },
   {
     input: '😀😁😂 test@example.com',
     expected: [{ type: 'email', value: 'test@example.com', start: 7, end: 23 }],
-    description: 'Multiple emojis before email'
+    description: 'Multiple emojis before email',
   },
   {
     input: 'Phone: +91 98765 43210 😀',
     expected: [{ type: 'phone', value: '+91 98765 43210', start: 7, end: 21 }],
-    description: 'Phone before emoji'
+    description: 'Phone before emoji',
   },
   {
     input: '😀 +91 98765 43210',
     expected: [{ type: 'phone', value: '+91 98765 43210', start: 3, end: 17 }],
-    description: 'Emoji before phone'
+    description: 'Emoji before phone',
   },
   {
     input: 'IPv6: ::1 😀',
     expected: [{ type: 'ipv6', value: '::1', start: 6, end: 9 }],
-    description: 'IPv6 before emoji'
+    description: 'IPv6 before emoji',
   },
   {
     input: '😀 ::1',
     expected: [{ type: 'ipv6', value: '::1', start: 3, end: 6 }],
-    description: 'Emoji before IPv6'
+    description: 'Emoji before IPv6',
   },
   {
     input: 'PAN: ABCDE1234F 😀',
     expected: [{ type: 'pan', value: 'ABCDE1234F', start: 5, end: 15 }],
-    description: 'PAN before emoji'
+    description: 'PAN before emoji',
   },
 
   // ------------------------------------------------------------
   // REALISTIC DOCUMENT TESTS (10+ cases)
   // ------------------------------------------------------------
   {
-    input: 'RESUME\nJohn Doe\nEmail: john.doe@email.com\nPhone: +1 415 555 0132\nAddress: 123 Main St\nIP: 192.168.1.100',
+    input:
+      'RESUME\nJohn Doe\nEmail: john.doe@email.com\nPhone: +1 415 555 0132\nAddress: 123 Main St\nIP: 192.168.1.100',
     expected: [
       { type: 'email', value: 'john.doe@email.com', start: 21, end: 39 },
       { type: 'phone', value: '+1 415 555 0132', start: 46, end: 61 },
-      { type: 'ipv4', value: '192.168.1.100', start: 84, end: 97 }
+      { type: 'ipv4', value: '192.168.1.100', start: 84, end: 97 },
     ],
-    description: 'Synthetic resume'
+    description: 'Synthetic resume',
   },
   {
-    input: 'CLINICAL NOTE\nPatient: Jane Smith\nContact: jane@clinic.org, +44 20 7123 4567\nMRN: MRN-12345678\nIP: 10.0.0.50',
+    input:
+      'CLINICAL NOTE\nPatient: Jane Smith\nContact: jane@clinic.org, +44 20 7123 4567\nMRN: MRN-12345678\nIP: 10.0.0.50',
     expected: [
       { type: 'email', value: 'jane@clinic.org', start: 36, end: 51 },
       { type: 'phone', value: '+44 20 7123 4567', start: 53, end: 71 },
-      { type: 'ipv4', value: '10.0.0.50', start: 90, end: 99 }
+      { type: 'ipv4', value: '10.0.0.50', start: 90, end: 99 },
     ],
-    description: 'Synthetic clinical note'
+    description: 'Synthetic clinical note',
   },
   {
-    input: 'SUPPORT TICKET #12345\nFrom: user@company.com\nIssue: Server 192.168.1.50 down\nContact: +1 415 555 0199',
+    input:
+      'SUPPORT TICKET #12345\nFrom: user@company.com\nIssue: Server 192.168.1.50 down\nContact: +1 415 555 0199',
     expected: [
       { type: 'email', value: 'user@company.com', start: 22, end: 38 },
       { type: 'ipv4', value: '192.168.1.50', start: 55, end: 67 },
-      { type: 'phone', value: '+1 415 555 0199', start: 78, end: 92 }
+      { type: 'phone', value: '+1 415 555 0199', start: 78, end: 92 },
     ],
-    description: 'Synthetic support ticket'
+    description: 'Synthetic support ticket',
   },
   {
-    input: 'SERVER LOG\n2026-11-27 10:30:45 INFO Connection from 192.168.1.42\n2026-11-27 10:30:46 ERROR Failed auth for user@domain.com\n2026-11-27 10:30:47 WARN IPv6 ::1 access',
+    input:
+      'SERVER LOG\n2026-11-27 10:30:45 INFO Connection from 192.168.1.42\n2026-11-27 10:30:46 ERROR Failed auth for user@domain.com\n2026-11-27 10:30:47 WARN IPv6 ::1 access',
     expected: [
       { type: 'ipv4', value: '192.168.1.42', start: 50, end: 62 },
       { type: 'email', value: 'user@domain.com', start: 97, end: 112 },
-      { type: 'ipv6', value: '::1', start: 135, end: 138 }
+      { type: 'ipv6', value: '::1', start: 135, end: 138 },
     ],
-    description: 'Synthetic server log'
+    description: 'Synthetic server log',
   },
   {
     input: 'CSV DATA\nname,email,ip\nJohn,john@test.com,192.168.1.1\nJane,jane@demo.org,10.0.0.1',
@@ -1327,28 +1352,29 @@ const BENCHMARK_CASES: BenchmarkCase[] = [
       { type: 'email', value: 'john@test.com', start: 21, end: 34 },
       { type: 'ipv4', value: '192.168.1.1', start: 35, end: 46 },
       { type: 'email', value: 'jane@demo.org', start: 53, end: 66 },
-      { type: 'ipv4', value: '10.0.0.1', start: 67, end: 76 }
+      { type: 'ipv4', value: '10.0.0.1', start: 67, end: 76 },
     ],
-    description: 'Synthetic CSV data'
+    description: 'Synthetic CSV data',
   },
   {
-    input: 'INDIAN DOCUMENT\nPAN: ABCDE1234F\nAadhaar: 2345 6789 0124\nPhone: +91 98765 43210\nEmail: user@india.in',
+    input:
+      'INDIAN DOCUMENT\nPAN: ABCDE1234F\nAadhaar: 2345 6789 0124\nPhone: +91 98765 43210\nEmail: user@india.in',
     expected: [
       { type: 'pan', value: 'ABCDE1234F', start: 17, end: 27 },
       { type: 'aadhaar', value: '2345 6789 0124', start: 37, end: 51 },
       { type: 'phone', value: '+91 98765 43210', start: 58, end: 72 },
-      { type: 'email', value: 'user@india.in', start: 79, end: 92 }
+      { type: 'email', value: 'user@india.in', start: 79, end: 92 },
     ],
-    description: 'Synthetic Indian document'
+    description: 'Synthetic Indian document',
   },
   {
     input: 'FINANCIAL\nCard: 4111 1111 1111 1111\nCard: 5555 5555 5555 4444\nWire to: 192.168.1.100',
     expected: [
       { type: 'credit_card', value: '4111 1111 1111 1111', start: 14, end: 33 },
       { type: 'credit_card', value: '5555 5555 5555 4444', start: 40, end: 59 },
-      { type: 'ipv4', value: '192.168.1.100', start: 72, end: 85 }
+      { type: 'ipv4', value: '192.168.1.100', start: 72, end: 85 },
     ],
-    description: 'Synthetic financial document'
+    description: 'Synthetic financial document',
   },
   {
     input: 'NETWORK CONFIG\nIPv4: 192.168.1.1\nIPv6: 2001:db8::1\nDNS: 8.8.8.8\nGateway: 192.168.1.254',
@@ -1356,12 +1382,13 @@ const BENCHMARK_CASES: BenchmarkCase[] = [
       { type: 'ipv4', value: '192.168.1.1', start: 16, end: 27 },
       { type: 'ipv6', value: '2001:db8::1', start: 34, end: 45 },
       { type: 'ipv4', value: '8.8.8.8', start: 50, end: 57 },
-      { type: 'ipv4', value: '192.168.1.254', start: 66, end: 79 }
+      { type: 'ipv4', value: '192.168.1.254', start: 66, end: 79 },
     ],
-    description: 'Synthetic network config'
+    description: 'Synthetic network config',
   },
   {
-    input: 'MIXED PII DOCUMENT\nEmail: alice@example.com, bob@test.org\nPhones: +91 98765 43210, +1 415 555 0132\nIPs: 192.168.1.1, ::1, 2001:db8::1\nIDs: ABCDE1234F, 2345 6789 0124\nCards: 4111 1111 1111 1111, 3782 822463 10005',
+    input:
+      'MIXED PII DOCUMENT\nEmail: alice@example.com, bob@test.org\nPhones: +91 98765 43210, +1 415 555 0132\nIPs: 192.168.1.1, ::1, 2001:db8::1\nIDs: ABCDE1234F, 2345 6789 0124\nCards: 4111 1111 1111 1111, 3782 822463 10005',
     expected: [
       { type: 'email', value: 'alice@example.com', start: 15, end: 32 },
       { type: 'email', value: 'bob@test.org', start: 34, end: 46 },
@@ -1373,9 +1400,9 @@ const BENCHMARK_CASES: BenchmarkCase[] = [
       { type: 'pan', value: 'ABCDE1234F', start: 123, end: 133 },
       { type: 'aadhaar', value: '2345 6789 0124', start: 135, end: 149 },
       { type: 'credit_card', value: '4111 1111 1111 1111', start: 154, end: 173 },
-      { type: 'credit_card', value: '3782 822463 10005', start: 175, end: 193 }
+      { type: 'credit_card', value: '3782 822463 10005', start: 175, end: 193 },
     ],
-    description: 'Comprehensive mixed PII document'
+    description: 'Comprehensive mixed PII document',
   },
 ];
 
@@ -1388,7 +1415,7 @@ describe('ZEUS Phase II: Comprehensive Benchmark', () => {
     // Global test may have slight matching issues due to value-only matching
     // Individual category tests validate per-type precision/recall
     expect(globals.globalPrecision).toBeGreaterThanOrEqual(0.88);
-    expect(globals.globalRecall).toBeGreaterThanOrEqual(0.90);
+    expect(globals.globalRecall).toBeGreaterThanOrEqual(0.9);
     expect(globals.globalF1).toBeGreaterThanOrEqual(0.88);
   });
 
@@ -1399,63 +1426,63 @@ describe('ZEUS Phase II: Comprehensive Benchmark', () => {
 
 describe('ZEUS Phase II: Individual Category Deep Dive', () => {
   it('email: precision on edge cases', () => {
-    const edgeCases = BENCHMARK_CASES.filter(c => c.expected.some(e => e.type === 'email'));
+    const edgeCases = BENCHMARK_CASES.filter((c) => c.expected.some((e) => e.type === 'email'));
     const results = runBenchmark(edgeCases);
-    const emailResult = results.find(r => r.category === 'email')!;
+    const emailResult = results.find((r) => r.category === 'email')!;
     console.log('Email:', emailResult);
     expect(emailResult.precision).toBeGreaterThanOrEqual(0.95);
     expect(emailResult.recall).toBeGreaterThanOrEqual(0.95);
   });
 
   it('phone: international formats', () => {
-    const edgeCases = BENCHMARK_CASES.filter(c => c.expected.some(e => e.type === 'phone'));
+    const edgeCases = BENCHMARK_CASES.filter((c) => c.expected.some((e) => e.type === 'phone'));
     const results = runBenchmark(edgeCases, 'phone');
-    const phoneResult = results.find(r => r.category === 'phone')!;
+    const phoneResult = results.find((r) => r.category === 'phone')!;
     console.log('Phone:', phoneResult);
-    expect(phoneResult.precision).toBeGreaterThanOrEqual(0.90);
-    expect(phoneResult.recall).toBeGreaterThanOrEqual(0.90);
+    expect(phoneResult.precision).toBeGreaterThanOrEqual(0.9);
+    expect(phoneResult.recall).toBeGreaterThanOrEqual(0.9);
   });
 
   it('ipv4: validation accuracy', () => {
-    const edgeCases = BENCHMARK_CASES.filter(c => c.expected.some(e => e.type === 'ipv4'));
+    const edgeCases = BENCHMARK_CASES.filter((c) => c.expected.some((e) => e.type === 'ipv4'));
     const results = runBenchmark(edgeCases);
-    const ipv4Result = results.find(r => r.category === 'ipv4')!;
+    const ipv4Result = results.find((r) => r.category === 'ipv4')!;
     console.log('IPv4:', ipv4Result);
     expect(ipv4Result.precision).toBeGreaterThanOrEqual(0.95);
     expect(ipv4Result.recall).toBeGreaterThanOrEqual(0.95);
   });
 
   it('ipv6: compression and variants', () => {
-    const edgeCases = BENCHMARK_CASES.filter(c => c.expected.some(e => e.type === 'ipv6'));
+    const edgeCases = BENCHMARK_CASES.filter((c) => c.expected.some((e) => e.type === 'ipv6'));
     const results = runBenchmark(edgeCases, 'ipv6');
-    const ipv6Result = results.find(r => r.category === 'ipv6')!;
+    const ipv6Result = results.find((r) => r.category === 'ipv6')!;
     console.log('IPv6:', ipv6Result);
-    expect(ipv6Result.precision).toBeGreaterThanOrEqual(0.90);
-    expect(ipv6Result.recall).toBeGreaterThanOrEqual(0.90);
+    expect(ipv6Result.precision).toBeGreaterThanOrEqual(0.9);
+    expect(ipv6Result.recall).toBeGreaterThanOrEqual(0.9);
   });
 
   it('pan: format detection', () => {
-    const edgeCases = BENCHMARK_CASES.filter(c => c.expected.some(e => e.type === 'pan'));
+    const edgeCases = BENCHMARK_CASES.filter((c) => c.expected.some((e) => e.type === 'pan'));
     const results = runBenchmark(edgeCases);
-    const panResult = results.find(r => r.category === 'pan')!;
+    const panResult = results.find((r) => r.category === 'pan')!;
     console.log('PAN:', panResult);
     expect(panResult.precision).toBeGreaterThanOrEqual(0.95);
     expect(panResult.recall).toBeGreaterThanOrEqual(0.95);
   });
 
   it('aadhaar: checksum and format', () => {
-    const edgeCases = BENCHMARK_CASES.filter(c => c.expected.some(e => e.type === 'aadhaar'));
+    const edgeCases = BENCHMARK_CASES.filter((c) => c.expected.some((e) => e.type === 'aadhaar'));
     const results = runBenchmark(edgeCases, 'aadhaar');
-    const aadhaarResult = results.find(r => r.category === 'aadhaar')!;
+    const aadhaarResult = results.find((r) => r.category === 'aadhaar')!;
     console.log('Aadhaar:', aadhaarResult);
-    expect(aadhaarResult.precision).toBeGreaterThanOrEqual(0.90);
-    expect(aadhaarResult.recall).toBeGreaterThanOrEqual(0.90);
+    expect(aadhaarResult.precision).toBeGreaterThanOrEqual(0.9);
+    expect(aadhaarResult.recall).toBeGreaterThanOrEqual(0.9);
   });
 
   it('credit_card: Luhn validation', () => {
-    const edgeCases = BENCHMARK_CASES.filter(c => c.expected.some(e => e.type === 'credit_card'));
+    const edgeCases = BENCHMARK_CASES.filter((c) => c.expected.some((e) => e.type === 'credit_card'));
     const results = runBenchmark(edgeCases, 'credit_card');
-    const cardResult = results.find(r => r.category === 'credit_card')!;
+    const cardResult = results.find((r) => r.category === 'credit_card')!;
     console.log('Credit Card:', cardResult);
     expect(cardResult.precision).toBeGreaterThanOrEqual(0.95);
     expect(cardResult.recall).toBeGreaterThanOrEqual(0.95);

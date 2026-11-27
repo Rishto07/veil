@@ -33,8 +33,37 @@ function injectProductionCsp(): Plugin {
   };
 }
 
+// Inline the compiled Tailwind stylesheet directly into dist/index.html so
+// HTML and CSS are delivered atomically and cannot diverge across caches.
+function inlineProductionCss(): Plugin {
+  return {
+    name: 'veil-inline-production-css',
+    apply: 'build',
+    enforce: 'post',
+    generateBundle(_options, bundle) {
+      const htmlAsset = bundle['index.html'];
+      if (!htmlAsset || htmlAsset.type !== 'asset' || typeof htmlAsset.source !== 'string') return;
+
+      let html = htmlAsset.source;
+      for (const [fileName, chunk] of Object.entries(bundle)) {
+        if (fileName.endsWith('.css') && chunk.type === 'asset') {
+          const css =
+            typeof chunk.source === 'string' ? chunk.source : new TextDecoder().decode(chunk.source);
+          const escapedHref = fileName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+          const linkRegex = new RegExp(`<link[^>]*href="/?${escapedHref}"[^>]*>`, 'g');
+          if (linkRegex.test(html)) {
+            html = html.replace(linkRegex, `<style>${css}</style>`);
+            delete bundle[fileName];
+          }
+        }
+      }
+      htmlAsset.source = html;
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [react(), injectProductionCsp()],
+  plugins: [react(), injectProductionCsp(), inlineProductionCss()],
   // VEIL is fully offline-capable. No dev proxy, no external origins.
   server: { host: '127.0.0.1' },
   preview: { host: '127.0.0.1' },

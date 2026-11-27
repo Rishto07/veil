@@ -185,4 +185,21 @@ test('visual regression: production CSS loaded, SVG bounded, side-by-side diff a
   }));
   expect(mobile.svgWidth).toBe(20);
   expect(mobile.scrollWidth).toBeLessThanOrEqual(mobile.innerWidth);
+
+  for (const vp of [
+    { width: 1920, height: 1080 },
+    { width: 1280, height: 720 },
+    { width: 1024, height: 768 },
+    { width: 768, height: 1024 },
+    { width: 360, height: 800 },
+  ]) {
+    await page.setViewportSize(vp);
+    const overflow = await page.evaluate(() => ({
+      scrollWidth: document.documentElement.scrollWidth,
+      innerWidth: window.innerWidth,
+    }));
+    expect(overflow.scrollWidth, `overflow at ${vp.width}x${vp.height}`).toBeLessThanOrEqual(
+      overflow.innerWidth,
+    );
+  }
 });

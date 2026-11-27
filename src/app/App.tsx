@@ -37,8 +37,8 @@ export function App(): React.JSX.Element {
       </a>
 
       <header className="sticky top-0 z-30 border-b border-slate-200/90 bg-white/90 backdrop-blur-md dark:border-slate-800/90 dark:bg-[#0b101b]/90">
-        <div className="mx-auto flex max-w-[1400px] items-center justify-between gap-4 px-4 py-3 sm:px-6">
-          <div className="flex items-center gap-3">
+        <div className="mx-auto flex max-w-[1400px] items-center justify-between gap-2 px-4 py-3 sm:gap-4 sm:px-6">
+          <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
             <div
               aria-hidden="true"
               className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-slate-900 text-white shadow-sm dark:border-slate-700 dark:bg-indigo-600"
@@ -61,15 +61,12 @@ export function App(): React.JSX.Element {
               </svg>
             </div>
             <div>
-              <div className="flex items-baseline gap-2.5">
+              <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
                 <h1 className="text-lg font-semibold tracking-tight text-slate-950 dark:text-white">VEIL</h1>
-                <span className="hidden text-xs font-medium text-slate-500 dark:text-slate-400 sm:inline">
+                <p className="text-xs font-medium text-slate-600 dark:text-slate-400">
                   Privacy without compromise
-                </span>
+                </p>
               </div>
-              <p className="text-xs text-slate-600 dark:text-slate-400 sm:hidden">
-                Privacy without compromise
-              </p>
             </div>
           </div>
 
@@ -82,9 +79,10 @@ export function App(): React.JSX.Element {
               className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-emerald-200 bg-emerald-50/80 px-2.5 py-1 text-xs font-medium text-emerald-800 transition-colors hover:bg-emerald-100 dark:border-emerald-800/70 dark:bg-emerald-950/50 dark:text-emerald-300 dark:hover:bg-emerald-900/60"
             >
               <Lock aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
-              <span className="hidden md:inline">100% Client-Side · Zero Network</span>
-              <span className="md:hidden">Local Only</span>
-              <Info aria-hidden="true" className="h-3 w-3 opacity-75" />
+              <span className="max-w-[115px] truncate sm:max-w-none">
+                100% Local Processing · Zero Document Uploads
+              </span>
+              <Info aria-hidden="true" className="h-3 w-3 shrink-0 opacity-75" />
             </button>
 
             <button

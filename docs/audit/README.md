@@ -2,7 +2,7 @@
 
 Real verification artifacts produced in this environment. No fabricated numbers.
 
-## Accessibility — axe-core (Google's axe) via Playwright
+## Accessibility — axe-core (Deque Systems) via Playwright
 
 - `npx playwright test tests/e2e/a11y.spec.ts` → **4 passed, no axe violations**.
 - See `axe-core.txt`, `a11y.spec.ts.txt`, `tests/e2e/a11y.spec.ts`.
@@ -22,3 +22,5 @@ Real verification artifacts produced in this environment. No fabricated numbers.
   CHROME_PATH=$(which google-chrome) npx lighthouse http://127.0.0.1:4173 --output=json --output-path=docs/audit/lighthouse.json
   ```
 - Accessibility/performance evidence here instead comes from real axe-core + Playwright runs (above) and production build output.
+
+

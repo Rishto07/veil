@@ -2,6 +2,10 @@
 
 **Privacy without compromise.**
 
+## Live app
+
+**Deployed on Google Firebase Hosting:** **https://project-veil-e6119.web.app** (project `project-veil-e6119`, verified HTTP 200 + strict CSP/security headers + no document content to any server). Static-only; fully client-side.
+
 VEIL is a **browser-native privacy workstation**. Paste raw text or upload a `.txt`/`.csv`
 file and VEIL **automatically detects, classifies, highlights, and redacts sensitive PII
 entirely on your device** — no data is ever sent to any external server.
@@ -100,13 +104,14 @@ Canonical contracts published in `src/contracts/`, `docs/UI_CONTRACT.md`; engine
 React 19 · strict TypeScript · Vite · Tailwind CSS · **Lucide** · **Papa Parse** · Vitest ·
 **Playwright** · **axe-core** · ESLint · Prettier.
 
-**Google-origin / Google-ecosystem (local, no cloud):**
+**Google-origin / Google-ecosystem (local engine + static hosting only, no cloud processing):**
 
-- **Google libphonenumber** ecosystem (`libphonenumber-js`) — local phone validation/normalization. **Not a cloud service.**
-- **axe-core** (Google) — real accessibility auditing (Playwright e2e).
-- **Google Lighthouse** — configured for perf/a11y auditing; see `docs/audit/README.md` (environment blocker documented; no fabricated scores).
+- **Google libphonenumber** ecosystem (`libphonenumber-js`) - local phone validation/normalization. **Not a cloud service.**
+- **Google Lighthouse** - configured for perf/a11y auditing; see `docs/audit/README.md` (environment blocker documented; no fabricated scores).
+- **Firebase Hosting** (Google) - **static-only** hosting; **deployed**: see Live app below. `firebase.json`; **no Firebase Analytics / cloud processing / remote AI**; hosting receives **no document content**. No auth credentials or Firebase cache files are committed. See `docs/DEPLOYMENT.md`.
 - Locally bundled assets/fonts; **no remote fonts/scripts**.
-- **Firebase Hosting** — optional static-only deploy config prepared (`firebase.json`); **no Firebase Analytics / cloud processing**; see `docs/DEPLOYMENT.md`. Not deployed here (no credentials).
+
+**Other tooling (not Google):** **axe-core** (**Deque Systems**) - real accessibility auditing (Playwright e2e). React · TypeScript · Vite · Tailwind · Lucide · Papa Parse · Vitest · Playwright · ESLint · Prettier.
 
 None of these compromise client-side processing; none receive document content.
 

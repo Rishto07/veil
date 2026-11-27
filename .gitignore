@@ -163,3 +163,12 @@ playwright-report/
 lighthouse-report*.json
 
 .worktrees/
+
+# Firebase deployment artifacts / credentials
+.firebase/
+.firebaserc.backup
+firebase-debug.log
+.firebase-deployment.json
+*serviceAccount*.json
+*-firebase-adminsdk-*.json
+

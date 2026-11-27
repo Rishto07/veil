@@ -6,7 +6,7 @@ import reactRefresh from 'eslint-plugin-react-refresh';
 import prettier from 'eslint-config-prettier';
 
 export default tseslint.config(
-  { ignores: ['dist', 'node_modules', 'coverage', 'test-results', 'playwright-report', '.worktrees'] },
+  { ignores: ['dist', 'node_modules', 'coverage', 'test-results', 'playwright-report', '.worktrees', '.claude', '.firebase'] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {
@@ -33,5 +33,12 @@ export default tseslint.config(
       '@typescript-eslint/no-non-null-assertion': 'off',
     },
   },
+  {
+    // Standalone Node verification scripts.
+    files: ['scripts/**/*.{js,mjs}', '*.mjs'],
+    languageOptions: { globals: { ...globals.node, ...globals.browser } },
+    rules: { 'no-console': 'off', 'no-undef': 'off' },
+  },
   prettier,
 );
+

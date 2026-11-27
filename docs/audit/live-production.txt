@@ -1,0 +1,49 @@
+LIVE PRODUCTION VERIFICATION — https://project-veil-e6119.web.app
+Run at: 2026-11-27T08:28:26.623Z
+(Real Playwright Chromium + axe-core; no fabricated results.)
+
+PASS  HTTP 200
+PASS  CSP header connect-src 'none'
+PASS  CSP header default-src 'self'
+PASS  CSP object-src 'none'
+PASS  X-Content-Type-Options nosniff
+PASS  CSP meta connect-src 'none'
+      CSP header: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; worker-src 'self'; child-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+PASS  VEIL heading visible
+PASS  no external requests on load (0)
+PASS  detection highlights/lists email
+PASS  detection highlights/lists phone
+PASS  detection highlights/lists IPv4
+PASS  detection highlights/lists IPv6
+PASS  detection highlights/lists PAN
+PASS  detection highlights/lists Aadhaar
+PASS  detection highlights/lists card
+PASS  invalid Luhn candidate not emitted as card
+PASS  no raw email in sanitized output
+PASS  no raw card in sanitized output
+PASS  no raw phone digits in sanitized output
+PASS  invalid card candidate not redacted
+PASS  Full Mask [REDACTED]
+PASS  Partial Mask email a***@domain
+PASS  Partial Mask card last4
+PASS  Pseudonymization EMAIL_1
+PASS  Pseudonymization removes raw
+PASS  diff original pane
+PASS  diff sanitized pane
+PASS  entity counts panel
+PASS  mode switching does not modify original input
+PASS  one-click noisy sample loader
+PASS  sample clearly labeled synthetic
+PASS  TXT download filename veil-sanitized.txt
+PASS  CSV cell PII redacted
+PASS  CSV structure preserved
+PASS  CSV download filename veil-sanitized.csv
+PASS  audit filename
+PASS  no sensitive data in browser storage
+PASS  no external requests total (0)
+PASS  no console/page errors (0)
+      offlineOut="offline EMAIL_1 PHONE_1"
+      offlineOut="offline EMAIL_1 PHONE_1"
+PASS  offline processing (no external network)
+PASS  axe-core no violations (0)
+PASS  clear session resets input

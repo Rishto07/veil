@@ -1,5 +1,7 @@
 {
   "projects": {
-    "default": "REPLACE_WITH_YOUR_FIREBASE_PROJECT_ID"
-  }
+    "default": "project-veil-e6119"
+  },
+  "targets": {},
+  "etags": {}
 }

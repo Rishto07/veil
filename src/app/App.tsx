@@ -3,9 +3,6 @@ import { Lock, Moon, ShieldCheck, Sun, Info, X } from 'lucide-react';
 import { Workspace } from '../components/Workspace.js';
 
 function getInitialTheme(): 'light' | 'dark' {
-  if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
-    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-  }
   return 'light';
 }
 

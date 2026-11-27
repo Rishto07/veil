@@ -104,7 +104,7 @@ audit excludes raw/normalized/input/mappings; downloaded content matches sanitiz
 ## Section 13 — Google technology
 
 Client-side mandate preserved. **Google libphonenumber** ecosystem (`libphonenumber-js`, local,
-not cloud). **axe-core** (Google) real a11y. **Google Lighthouse** configured; blocker
+not cloud). **axe-core** (Deque Systems) real a11y. **Google Lighthouse** configured; blocker
 documented (`docs/audit/README.md`); no fabricated scores. Local assets; **no remote fonts**;
 no third-party scripts. **Firebase Hosting** static-only config prepared (`firebase.json`),
 no Analytics/cloud-processing/AI; **not deployed (no credentials)**; not misrepresented.
@@ -157,3 +157,4 @@ verified; TXT+CSV exports; accurate diff+counts; no external transmission; promp
 production build succeeds; actual test results recorded; known limitations documented; repo
 ready for authorized submission. **No perfect score / guaranteed victory / unproven
 production-readiness claimed.** See final report.
+

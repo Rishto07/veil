@@ -18,7 +18,6 @@ const PRODUCTION_CSP = [
   "object-src 'none'",
   "base-uri 'none'",
   "form-action 'none'",
-  "frame-ancestors 'none'",
 ].join('; ');
 
 function injectProductionCsp(): Plugin {
@@ -47,3 +46,4 @@ export default defineConfig({
     format: 'es',
   },
 });
+

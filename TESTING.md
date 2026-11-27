@@ -51,7 +51,7 @@ See bottom. Re-run to regenerate.
 
 ```
 $ npm test        → Test Files 13 passed (13); Tests 129 passed (129)
-$ npm run test:e2e→ 11 passed (Playwright Chromium; incl. axe-core no violations)
+$ npm run test:e2e→ 12 passed (Playwright Chromium; incl. axe-core no violations)
 $ npm run typecheck→ clean
 $ npm run lint    → clean
 $ npm run build   → production build succeeds

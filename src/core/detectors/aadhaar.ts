@@ -45,4 +45,3 @@ export function detectAadhaar(text: string): DetectionOccurrence[] {
   }
   return out;
 }
-

@@ -51,3 +51,15 @@ test('security: no sensitive data in browser storage', async ({ page }) => {
   expect(storage.session).toEqual({});
   expect(storage.cookie).toBe('');
 });
+
+test('usable after initial loading with external network disabled', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'VEIL' })).toBeVisible();
+  // Block all external network after initial load (keep local server reachable).
+  await page.route(/^https?:\/\/(?!127\.0\.0\.1)/, (route) => route.abort());
+  await page.getByLabel(/document text/i).fill('offline a@x.com +91 98765 43210');
+  await expect(page.getByText(/[1-9]\d* occurrence/i)).toBeVisible({ timeout: 10000 });
+  const out = page.locator('#sanitized-output');
+  await expect(out).not.toHaveValue(/a@x\.com/);
+  await expect(out).toHaveValue(/offline/);
+});

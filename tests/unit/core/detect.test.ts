@@ -165,7 +165,6 @@ describe('noisy synthetic sample', () => {
   });
 });
 
-
 describe('no-space Indian phone', () => {
   it('+919876543210 is phone not aadhaar', () => {
     const o = detect('+919876543210').occurrences;

@@ -49,3 +49,5 @@ document processing, no remote AI.
 documented security headers. OLYMPUS Phase II did not deploy from its isolated worktree and did not
 modify `.firebaserc` or `firebase.json`; the valid main-repository configuration above remains
 authoritative. Any future deployment requires explicit release authorization.
+
+See docs/RELEASE_REPORT.md for verified deployment evidence.

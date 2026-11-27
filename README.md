@@ -109,7 +109,7 @@ React 19 · strict TypeScript · Vite · Tailwind CSS · **Lucide** · **Papa Pa
 - **libphonenumber-js** — independently maintained JavaScript implementation using locally bundled numbering metadata. It is not Google's official library or a Google cloud service.
 - **axe-core** — accessibility engine developed and maintained by Deque Systems, exercised through Playwright.
 - **Google Lighthouse** — local performance/accessibility auditing; see `docs/audit/README.md` for reproduced results.
-- **Firebase Hosting** — deployed Google static hosting for the compiled application. There is no Firebase Analytics, cloud processing, remote AI, or application Google cloud API; hosting receives no document content. See `docs/DEPLOYMENT.md`.
+- **Firebase Hosting** — deployed Google static hosting for the compiled application. There is no Firebase Analytics, cloud processing, remote AI, or application Google cloud API; hosting receives no document content. See `docs/DEPLOYMENT.md`, `docs/RELEASE_REPORT.md`.
 - Locally bundled assets/fonts; **no remote fonts/scripts**.
 
 None of these compromise client-side processing; none receive document content.
@@ -167,7 +167,7 @@ Actual results recorded in `TESTING.md`. CI: `.github/workflows/ci.yml`.
 
 `ARCHITECTURE.md` · `SECURITY.md` · `PRIVACY.md` · `TESTING.md` · `PERFORMANCE.md` ·
 `PROMPT_LOG.md` · `REQUIREMENTS_TRACEABILITY.md` · `docs/ENGINE_API.md` ·
-`docs/UI_CONTRACT.md` · `docs/DEPLOYMENT.md` · `docs/agent-worktrees.md` · `docs/audit/`.
+`docs/UI_CONTRACT.md` · `docs/DEPLOYMENT.md`, `docs/RELEASE_REPORT.md` · `docs/agent-worktrees.md` · `docs/audit/`.
 
 ## License
 

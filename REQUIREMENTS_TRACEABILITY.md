@@ -161,3 +161,7 @@ verified; TXT+CSV exports; accurate diff+counts; no external transmission; promp
 production build succeeds; actual test results recorded; known limitations documented; repo
 ready for authorized submission. **No perfect score / guaranteed victory / unproven
 production-readiness claimed.** See final report.
+
+## Deployment evidence (this task)
+
+**Deployed Firebase Hosting project-veil-e6119, https://project-veil-e6119.web.app; live browser-automation verification docs/audit/live-production.txt, docs/RELEASE_REPORT.md. axe-core = Deque Systems. No credentials/caches committed.**

@@ -50,7 +50,7 @@ CI: `.github/workflows/ci.yml`. No tests are disabled; no coverage fabricated.
 See bottom. Re-run to regenerate.
 
 ```
-$ npm test        → Test Files 13 passed (13); Tests 128 passed (128)
+$ npm test        → Test Files 13 passed (13); Tests 129 passed (129)
 $ npm run test:e2e→ 11 passed (Playwright Chromium; incl. axe-core no violations)
 $ npm run typecheck→ clean
 $ npm run lint    → clean
@@ -68,3 +68,4 @@ BOM-style, header, irregular, formula-injection) + unicode. Sample `src/assets/s
 synthetic, clearly labeled; no real PII. Public **test** card numbers only (e.g. 4111111111111111)
 
 - invalid candidates.
+

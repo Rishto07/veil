@@ -164,3 +164,12 @@ describe('noisy synthetic sample', () => {
     expect(emails.length).toBeGreaterThanOrEqual(2);
   });
 });
+
+
+describe('no-space Indian phone', () => {
+  it('+919876543210 is phone not aadhaar', () => {
+    const o = detect('+919876543210').occurrences;
+    expect(o.some((x) => x.type === 'phone' && x.normalized === '+919876543210')).toBe(true);
+    expect(o.some((x) => x.type === 'aadhaar')).toBe(false);
+  });
+});

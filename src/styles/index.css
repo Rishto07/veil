@@ -3,18 +3,23 @@
 @tailwind utilities;
 
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
+}
+
+html.dark {
+  color-scheme: dark;
 }
 
 @layer base {
   body {
-    @apply bg-slate-50 text-slate-900 antialiased;
+    @apply bg-[#f8fafc] text-slate-900 antialiased selection:bg-indigo-100 selection:text-indigo-950;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
   }
-  @media (prefers-color-scheme: dark) {
-    body {
-      @apply bg-slate-950 text-slate-100;
-    }
+
+  html.dark body {
+    @apply bg-[#090d16] text-slate-100 selection:bg-indigo-500/30 selection:text-indigo-100;
   }
+
   /* Readable whitespace + long-line handling for document views. */
   .doc-view {
     white-space: pre-wrap;
@@ -22,57 +27,144 @@
     word-break: break-word;
     tab-size: 2;
   }
-  /* Focus visibility */
+
+  /* Crisp keyboard focus visibility */
   :focus-visible {
-    outline: 2px solid #0ea5e9;
+    outline: 2px solid #4f46e5;
     outline-offset: 2px;
-    border-radius: 2px;
+    border-radius: 4px;
   }
+
+  html.dark :focus-visible {
+    outline-color: #818cf8;
+  }
+
   /* Respect reduced motion */
   @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
     *::after {
       animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
       transition-duration: 0.001ms !important;
+      scroll-behavior: auto !important;
     }
   }
 }
 
-/* Highlights */
+/* -------------------------------------------------------------------------- */
+/* Entity Highlighting (Light & Dark calibrated for WCAG AA contrast)         */
+/* -------------------------------------------------------------------------- */
+
 mark.occ {
-  @apply rounded px-0.5;
-  background-color: #fde68a;
-  color: #1e293b;
+  @apply inline rounded-[3px] px-1 py-[1px] font-medium transition-colors;
+  background-color: #fef3c7;
+  color: #78350f;
+  box-shadow: inset 0 -2px 0 0 #d97706;
 }
+
 mark.occ[data-type='email'] {
-  background-color: #bae6fd;
+  background-color: #e0f2fe;
+  color: #0c4a6e;
+  box-shadow: inset 0 -2px 0 0 #0284c7;
 }
 mark.occ[data-type='phone'] {
-  background-color: #bfdbfe;
+  background-color: #dbeafe;
+  color: #1e3a8a;
+  box-shadow: inset 0 -2px 0 0 #2563eb;
 }
 mark.occ[data-type='ipv4'] {
-  background-color: #a7f3d0;
+  background-color: #d1fae5;
+  color: #064e3b;
+  box-shadow: inset 0 -2px 0 0 #059669;
 }
 mark.occ[data-type='ipv6'] {
-  background-color: #99f6e4;
+  background-color: #ccfbf1;
+  color: #134e4a;
+  box-shadow: inset 0 -2px 0 0 #0d9488;
 }
 mark.occ[data-type='pan'] {
-  background-color: #fbcfe8;
+  background-color: #fce7f3;
+  color: #831843;
+  box-shadow: inset 0 -2px 0 0 #db2777;
 }
 mark.occ[data-type='aadhaar'] {
-  background-color: #e9d5ff;
+  background-color: #f3e8ff;
+  color: #581c87;
+  box-shadow: inset 0 -2px 0 0 #9333ea;
 }
 mark.occ[data-type='credit_card'] {
-  background-color: #fecaca;
+  background-color: #fee2e2;
+  color: #7f1d1d;
+  box-shadow: inset 0 -2px 0 0 #dc2626;
 }
-mark.occ.redacted {
-  outline: 1px solid #64748b;
+
+mark.occ.occ-excluded {
+  opacity: 0.6;
+  text-decoration: line-through;
+  box-shadow: inset 0 0 0 1px #94a3b8;
 }
+
+mark.occ.occ-active {
+  outline: 2px solid #4f46e5;
+  outline-offset: 1px;
+}
+
 mark.added {
-  @apply rounded px-0.5;
-  background-color: #bbf7d0;
-  color: #0f172a;
+  @apply inline rounded-[3px] px-1 py-[1px] font-semibold;
+  background-color: #dcfce7;
+  color: #14532d;
+  box-shadow: inset 0 -2px 0 0 #16a34a;
+}
+
+/* Dark mode calibrated highlights */
+html.dark mark.occ {
+  background-color: rgba(217, 119, 6, 0.22);
+  color: #fde68a;
+  box-shadow: inset 0 -2px 0 0 #f59e0b;
+}
+html.dark mark.occ[data-type='email'] {
+  background-color: rgba(2, 132, 199, 0.24);
+  color: #bae6fd;
+  box-shadow: inset 0 -2px 0 0 #38bdf8;
+}
+html.dark mark.occ[data-type='phone'] {
+  background-color: rgba(37, 99, 235, 0.24);
+  color: #bfdbfe;
+  box-shadow: inset 0 -2px 0 0 #60a5fa;
+}
+html.dark mark.occ[data-type='ipv4'] {
+  background-color: rgba(5, 150, 105, 0.24);
+  color: #a7f3d0;
+  box-shadow: inset 0 -2px 0 0 #34d399;
+}
+html.dark mark.occ[data-type='ipv6'] {
+  background-color: rgba(13, 148, 136, 0.24);
+  color: #99f6e4;
+  box-shadow: inset 0 -2px 0 0 #2dd4bf;
+}
+html.dark mark.occ[data-type='pan'] {
+  background-color: rgba(219, 39, 119, 0.24);
+  color: #fbcfe8;
+  box-shadow: inset 0 -2px 0 0 #f472b6;
+}
+html.dark mark.occ[data-type='aadhaar'] {
+  background-color: rgba(147, 51, 234, 0.24);
+  color: #e9d5ff;
+  box-shadow: inset 0 -2px 0 0 #c084fc;
+}
+html.dark mark.occ[data-type='credit_card'] {
+  background-color: rgba(220, 38, 38, 0.24);
+  color: #fecaca;
+  box-shadow: inset 0 -2px 0 0 #f87171;
+}
+html.dark mark.occ.occ-active {
+  outline-color: #818cf8;
+}
+html.dark mark.added {
+  background-color: rgba(22, 163, 74, 0.24);
+  color: #bbf7d0;
+  box-shadow: inset 0 -2px 0 0 #4ade80;
 }
 
 /* Visually hidden but available to screen readers. */

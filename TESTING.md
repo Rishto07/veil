@@ -68,4 +68,3 @@ BOM-style, header, irregular, formula-injection) + unicode. Sample `src/assets/s
 synthetic, clearly labeled; no real PII. Public **test** card numbers only (e.g. 4111111111111111)
 
 - invalid candidates.
-

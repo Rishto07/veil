@@ -1,0 +1,10 @@
+name,email,phone,note
+Alice Rao,alice.rao@example.com,+91 98765 43210,"Says ""hi"", then leaves"
+Bob,bob@example.org,+1 415 555 0132,"comma, inside"
+Carol,alice.rao@example.com,,plain
+"Multi
+line",dave@example.net,+44 20 7946 0958,trailing
+
+Empty,,,cells
+12345,numeric-string,0042,0007
+=SUM(1+1),+formula,@cmd,-1+1

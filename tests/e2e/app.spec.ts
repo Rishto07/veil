@@ -1,0 +1,101 @@
+import { test, expect } from '@playwright/test';
+
+test.beforeEach(async ({ page }) => {
+  await page.goto('/');
+});
+
+test('loads, no external requests, no console errors', async ({ page }) => {
+  const external: string[] = [];
+  page.on('request', (req) => {
+    const url = req.url();
+    if (!url.startsWith('http://127.0.0.1:4173') && !url.startsWith('data:') && !url.startsWith('blob:')) {
+      external.push(url);
+    }
+  });
+  const errors: string[] = [];
+  page.on('console', (msg) => { if (msg.type() === 'error') errors.push(msg.text()); });
+  page.on('pageerror', (err) => errors.push(err.message));
+
+  await expect(page.getByRole('heading', { name: 'VEIL' })).toBeVisible();
+  await page.getByRole('button', { name: /load noisy sample/i }).click();
+  await expect(page.getByText(/[1-9]\d* occurrence/i)).toBeVisible({ timeout: 10000 });
+
+  expect(external, `external requests: ${external.join(', ')}`).toEqual([]);
+  expect(errors, `console errors: ${errors.join('; ')}`).toEqual([]);
+});
+
+test('worker processing + paste detection', async ({ page }) => {
+  const ta = page.getByLabel(/document text/i);
+  await ta.fill('Reach alice@example.com or +91 98765 43210. Card 4111111111111111. Bad 4111111111111112.');
+  await expect(page.getByText(/[1-9]\d* occurrence/i)).toBeVisible({ timeout: 10000 });
+  const out = page.locator('#sanitized-output');
+  await expect(out).not.toHaveValue(/alice@example\.com/);
+  await expect(out).not.toHaveValue(/4111111111111111/);
+  // invalid Luhn candidate NOT redacted
+  await expect(out).toHaveValue(/4111111111111112/);
+});
+
+test('all three redaction modes', async ({ page }) => {
+  const ta = page.getByLabel(/document text/i);
+  await ta.fill('a@x.com again a@x.com');
+  await expect(page.getByText(/[1-9]\d* occurrence/i)).toBeVisible({ timeout: 10000 });
+  const out = page.locator('#sanitized-output');
+
+  await expect(out).toHaveValue(/\[REDACTED\]/);
+  await page.getByRole('radio', { name: /partial mask/i }).click();
+  await expect(out).toHaveValue(/a\*\*\*@x\.com/);
+  await page.getByRole('radio', { name: /pseudonymization/i }).click();
+  await expect(out).toHaveValue(/EMAIL_1/);
+  await expect(out).not.toHaveValue(/a@x\.com/);
+  // consistent
+  const v = await out.inputValue();
+  expect((v.match(/EMAIL_1/g) ?? []).length).toBe(2);
+});
+
+test('CSV import + sanitized CSV download', async ({ page }) => {
+  await page.locator('input[type=file]').setInputFiles({
+    name: 'data.csv',
+    mimeType: 'text/csv',
+    buffer: Buffer.from('name,email\nAlice,alice@x.com\nBob,alice@x.com'),
+  });
+  await expect(page.getByText(/data\.csv/i)).toBeVisible();
+  await expect(page.getByText(/[1-9]\d* occurrence/i)).toBeVisible({ timeout: 10000 });
+  const out = page.locator('#sanitized-output');
+  await expect(out).not.toHaveValue(/alice@x\.com/);
+  await expect(out).toHaveValue(/Alice/);
+
+  const downloadPromise = page.waitForEvent('download');
+  await page.getByRole('button', { name: /download sanitized csv/i }).click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toBe('veil-sanitized.csv');
+});
+
+test('sanitized TXT download', async ({ page }) => {
+  await page.getByLabel(/document text/i).fill('a@x.com');
+  await expect(page.getByText(/[1-9]\d* occurrence/i)).toBeVisible({ timeout: 10000 });
+  const downloadPromise = page.waitForEvent('download');
+  await page.getByRole('button', { name: /download sanitized txt/i }).click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toBe('veil-sanitized.txt');
+});
+
+test('privacy-safe audit download', async ({ page }) => {
+  await page.getByLabel(/document text/i).fill('secret a@x.com');
+  await expect(page.getByText(/[1-9]\d* occurrence/i)).toBeVisible({ timeout: 10000 });
+  const downloadPromise = page.waitForEvent('download');
+  await page.getByRole('button', { name: /privacy-safe audit/i }).click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toBe('veil-audit.json');
+});
+
+test('keyboard navigation + clear session', async ({ page }) => {
+  const ta = page.getByLabel(/document text/i);
+  await ta.fill('a@x.com');
+  await expect(page.getByText(/[1-9]\d* occurrence/i)).toBeVisible({ timeout: 10000 });
+  // keyboard-operable clear
+  const clear = page.getByRole('button', { name: /clear session/i });
+  await clear.focus();
+  await page.keyboard.press('Enter');
+  await expect(ta).toHaveValue('');
+  await expect(page.locator('#sanitized-output')).toHaveValue('');
+});

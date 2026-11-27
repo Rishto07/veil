@@ -9,6 +9,12 @@ const EMAIL_REGEX =
 
 export function detectEmail(text: string): DetectionOccurrence[] {
   const out: DetectionOccurrence[] = [];
+
+  // Quick DoS prevention: skip if text is extremely long with no @ signs
+  if (text.length > 10000 && !text.includes('@')) {
+    return out;
+  }
+
   for (const match of text.matchAll(EMAIL_REGEX)) {
     const value = match[0];
     const start = match.index;

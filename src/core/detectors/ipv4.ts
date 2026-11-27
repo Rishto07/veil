@@ -8,6 +8,12 @@ const IPV4_REGEX = /(?<![0-9.])(?:[0-9]{1,3}\.){3}[0-9]{1,3}(?![0-9.])/g;
 
 export function detectIpv4(text: string): DetectionOccurrence[] {
   const out: DetectionOccurrence[] = [];
+
+  // Quick DoS prevention: skip if text is extremely long with no dots
+  if (text.length > 10000 && !text.includes('.')) {
+    return out;
+  }
+
   for (const match of text.matchAll(IPV4_REGEX)) {
     const value = match[0];
     const start = match.index;

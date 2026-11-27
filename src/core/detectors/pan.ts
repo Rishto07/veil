@@ -10,6 +10,12 @@ const PAN_REGEX = /\b[A-Za-z]{5}[0-9]{4}[A-Za-z]\b/g;
 
 export function detectPan(text: string): DetectionOccurrence[] {
   const out: DetectionOccurrence[] = [];
+
+  // Quick DoS prevention: skip if text is extremely long with no letters
+  if (text.length > 10000 && !/[A-Za-z]/.test(text)) {
+    return out;
+  }
+
   for (const match of text.matchAll(PAN_REGEX)) {
     const value = match[0];
     const start = match.index;

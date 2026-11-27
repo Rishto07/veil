@@ -9,6 +9,12 @@ const IPV6_CANDIDATE = /[0-9A-Fa-f:.]*:[0-9A-Fa-f:.]+/g;
 
 export function detectIpv6(text: string): DetectionOccurrence[] {
   const out: DetectionOccurrence[] = [];
+
+  // Quick DoS prevention: skip if text is extremely long with no colons
+  if (text.length > 10000 && !text.includes(':')) {
+    return out;
+  }
+
   for (const match of text.matchAll(IPV6_CANDIDATE)) {
     let value = match[0];
     let start = match.index;

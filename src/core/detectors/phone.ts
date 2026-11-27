@@ -6,7 +6,8 @@ import { DEFAULT_PHONE_COUNTRY } from '../normalization/index.js';
 export const PHONE_RULE_ID = 'phone.libphonenumber';
 
 /**
- * Phone detection using Google's libphonenumber (libphonenumber-js) ecosystem.
+ * Phone detection using the independently maintained libphonenumber-js package.
+ * It uses locally bundled numbering metadata and is not a Google cloud service.
  * Locally bundled metadata; no network access. Only numbers libphonenumber
  * considers valid are emitted, which suppresses false positives.
  */

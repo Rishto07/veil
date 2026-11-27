@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { safeExportCell } from '../../src/services/csv.js';
+import { buildSanitizedCsv, parseCsv, safeExportCell } from '../../src/services/csv.js';
 import { buildAuditJson } from '../../src/services/audit.js';
 
 describe('spreadsheet formula-injection safe export', () => {
@@ -11,6 +11,22 @@ describe('spreadsheet formula-injection safe export', () => {
     expect(safeExportCell('hello').transformed).toBe(false);
     expect(safeExportCell('-5').value).toBe('-5');
     expect(safeExportCell('42').value).toBe('42');
+  });
+  it('guards formulas through the complete CSV export path and preserves structure', () => {
+    const source = 'name,value\nA,"=1+1"\nB," +SUM(A1)"\nC,"@cmd"\nD,-5\nE,"safe, comma"';
+    const result = buildSanitizedCsv(source);
+    const reparsed = parseCsv(result.csv);
+    expect(result.rowCount).toBe(6);
+    expect(result.columnCount).toBe(2);
+    expect(result.exportSafetyTransforms).toBe(3);
+    expect(reparsed.rows).toEqual([
+      ['name', 'value'],
+      ['A', "'=1+1"],
+      ['B', "' +SUM(A1)"],
+      ['C', "'@cmd"],
+      ['D', '-5'],
+      ['E', 'safe, comma'],
+    ]);
   });
 });
 

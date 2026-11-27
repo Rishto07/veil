@@ -79,6 +79,11 @@ export function useVeilWorkspace(): WorkspaceViewModel {
   // Debounced live reprocessing.
   useEffect(() => {
     if (state.input === '') {
+      // Invalidate any in-flight result before publishing the empty state. The
+      // worker may still finish, but its sequence can no longer overwrite a
+      // document the user has cleared.
+      const seq = ++seqRef.current;
+      appliedRef.current = seq;
       dispatch({
         type: 'PROCESSING_SUCCESS',
         payload: {

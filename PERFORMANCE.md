@@ -13,17 +13,18 @@
 
 `lastDurationMs` exposed in `WorkspaceViewModel`; worker returns `durationMs`.
 
-**Google Lighthouse:** configured; **blocker in this environment** (cannot drive Chromium on
-Windows; no scores fabricated). See `docs/audit/README.md`. Accessibility/perf evidence:
-real **axe-core** + **Playwright** + production build + bundle sizes below.
+**Google Lighthouse 13.6.0:** reproduced on Windows using installed stable Chrome through
+`CHROME_PATH`. Final local result: **Performance 100, Accessibility 100, Best Practices 100,
+SEO 91**; FCP 0.8 s, LCP 0.8 s, Speed Index 0.8 s, TBT 80 ms, CLS 0. See
+`docs/audit/lighthouse.json`. Scores are environment-specific, not guarantees.
 
 ## Production build (this environment)
 
 ```
-dist/assets/index-*.js            ~272 kB (~86 kB gzip)
-dist/assets/detection.worker-*.js ~171 kB
-dist/assets/index-*.css           ~14 kB (~3.6 kB gzip)
-dist/index.html                   ~1.3 kB
+dist/assets/index-*.js            272.60 kB (85.64 kB gzip)
+dist/assets/detection.worker-*.js 170.60 kB
+dist/assets/index-*.css            14.12 kB (3.62 kB gzip)
+dist/index.html                     1.35 kB (0.74 kB gzip)
 ```
 
 ## Honesty

@@ -8,7 +8,7 @@ export const AADHAAR_VERHOEFF_RULE_ID = 'aadhaar.verhoeff';
 
 // 12 digits, first digit 2-9, optionally grouped 4-4-4 with a single space/dash.
 // Not embedded in a longer digit run.
-const AADHAAR_REGEX = /(?<![0-9+])(?:[2-9][0-9]{3}[ -]?[0-9]{4}[ -]?[0-9]{4})(?![0-9])/g;
+const AADHAAR_REGEX = /(?<![0-9+])(?:[2-9][0-9]{3}[ -]?[0-9]{4}[ -]?[0-9]{4})(?![0-9]|[ -][0-9])/g;
 
 export function detectAadhaar(text: string): DetectionOccurrence[] {
   const out: DetectionOccurrence[] = [];

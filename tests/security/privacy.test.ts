@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import React from 'react';
-import { handleRequest } from '../../src/workers/handleRequest.js';
+import { handleRequest, resetWorkerSession } from '../../src/workers/handleRequest.js';
 import { buildAuditJson } from '../../src/services/audit.js';
 import { App } from '../../src/app/App.js';
 import { ENTITY_TYPES } from '../../src/contracts/index.js';
@@ -31,7 +31,10 @@ vi.mock('../../src/services/workerClient.js', async (importOriginal) => {
   return { ...orig, DetectionWorkerClient: FakeClient };
 });
 
-beforeEach(() => vi.clearAllMocks());
+beforeEach(() => {
+  vi.clearAllMocks();
+  resetWorkerSession();
+});
 afterEach(() => vi.restoreAllMocks());
 
 describe('no external transmission', () => {
@@ -134,5 +137,18 @@ describe('safe rendering', () => {
       readFileSync('src/components/DiffView.tsx', 'utf8') +
       readFileSync('src/components/OccurrenceList.tsx', 'utf8');
     expect(src).not.toContain('dangerouslySetInnerHTML');
+  });
+
+  it('renders hostile markup as inert text', async () => {
+    const payload = '<img src=x onerror=window.__veilXss=1> <svg/onload=window.__veilXss=1> a@x.com';
+    render(React.createElement(App));
+    const svgCountBefore = document.querySelectorAll('svg').length;
+    const ta = await screen.findByLabelText(/document text/i);
+    await userEvent.type(ta, payload);
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    expect(document.querySelector('img[src="x"]')).toBeNull();
+    expect(document.querySelectorAll('svg')).toHaveLength(svgCountBefore);
+    expect((globalThis as typeof globalThis & { __veilXss?: number }).__veilXss).toBeUndefined();
+    expect((ta as HTMLTextAreaElement).value).toContain('<img');
   });
 });

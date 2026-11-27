@@ -1,4 +1,11 @@
 import { test, expect } from '@playwright/test';
+import { readFile } from 'node:fs/promises';
+
+async function downloadedText(download: import('@playwright/test').Download): Promise<string> {
+  const path = await download.path();
+  if (!path) throw new Error('Playwright did not provide a download path');
+  return readFile(path, 'utf8');
+}
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/');
@@ -70,6 +77,10 @@ test('CSV import + sanitized CSV download', async ({ page }) => {
   await page.getByRole('button', { name: /download sanitized csv/i }).click();
   const download = await downloadPromise;
   expect(download.suggestedFilename()).toBe('veil-sanitized.csv');
+  const csv = await downloadedText(download);
+  expect(csv.split('\n')).toHaveLength(3);
+  expect(csv).toContain('Alice');
+  expect(csv).not.toContain('alice@x.com');
 });
 
 test('sanitized TXT download', async ({ page }) => {
@@ -79,6 +90,7 @@ test('sanitized TXT download', async ({ page }) => {
   await page.getByRole('button', { name: /download sanitized txt/i }).click();
   const download = await downloadPromise;
   expect(download.suggestedFilename()).toBe('veil-sanitized.txt');
+  expect(await downloadedText(download)).toBe('[REDACTED]');
 });
 
 test('privacy-safe audit download', async ({ page }) => {
@@ -88,6 +100,34 @@ test('privacy-safe audit download', async ({ page }) => {
   await page.getByRole('button', { name: /privacy-safe audit/i }).click();
   const download = await downloadPromise;
   expect(download.suggestedFilename()).toBe('veil-audit.json');
+  const audit = await downloadedText(download);
+  expect(() => JSON.parse(audit)).not.toThrow();
+  expect(audit).not.toContain('a@x.com');
+  expect(audit).not.toContain('secret');
+});
+
+test('hostile markup remains inert and cannot execute', async ({ page }) => {
+  const svgCountBefore = await page.locator('svg').count();
+  await page
+    .getByLabel(/document text/i)
+    .fill('<img src=x onerror=window.__veilXss=1><svg/onload=window.__veilXss=1> a@x.com');
+  await expect(page.getByText(/[1-9]\d* occurrence/i)).toBeVisible({ timeout: 10000 });
+  expect(await page.locator('img[src="x"]').count()).toBe(0);
+  expect(await page.locator('svg').count()).toBe(svgCountBefore);
+  expect(
+    await page.evaluate(() => (window as typeof window & { __veilXss?: number }).__veilXss),
+  ).toBeUndefined();
+});
+
+test('a unique secret is never transmitted in a request', async ({ page }) => {
+  const secret = `veil-network-secret-${Date.now()}@example.com`;
+  const requests: string[] = [];
+  page.on('request', (request) => {
+    requests.push([request.url(), JSON.stringify(request.headers()), request.postData() ?? ''].join('\n'));
+  });
+  await page.getByLabel(/document text/i).fill(secret);
+  await expect(page.getByText(/[1-9]\d* occurrence/i)).toBeVisible({ timeout: 10000 });
+  expect(requests.join('\n')).not.toContain(secret);
 });
 
 test('keyboard navigation + clear session', async ({ page }) => {

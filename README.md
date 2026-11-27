@@ -25,15 +25,15 @@ server, cloud AI, or third-party tool creates privacy and compliance risk. VEIL 
 
 Mandatory, release-blocking categories (`EntityType`):
 
-| Category        | `EntityType`  | Detection                                                | Validation                                      |
-| --------------- | ------------- | -------------------------------------------------------- | ----------------------------------------------- |
-| Email addresses | `email`       | RFC-5322-style                                           | format; lowercase-normalized                    |
-| Phone numbers   | `phone`       | **Google libphonenumber** (`libphonenumber-js`, bundled) | `isValid`, default country IN; E.164 normalized |
-| IPv4            | `ipv4`        | dotted quad                                              | octets 0-255, no embedded match                 |
-| IPv6            | `ipv6`        | RFC 4291 incl. `::`, IPv4-mapped                         | full parse; RFC 5952 canonical                  |
-| Indian PAN      | `pan`         | `AAAAA9999A`                                             | format (no checksum exists)                     |
-| Aadhaar         | `aadhaar`     | 12-digit, `4-4-4` spacing, first digit 2-9               | **Verhoeff** checksum status                    |
-| Credit card     | `credit_card` | 13-19 digits, space/dash grouping                        | **Luhn** checksum required                      |
+| Category        | `EntityType`  | Detection                                          | Validation                                      |
+| --------------- | ------------- | -------------------------------------------------- | ----------------------------------------------- |
+| Email addresses | `email`       | RFC-5322-style                                     | format; lowercase-normalized                    |
+| Phone numbers   | `phone`       | `libphonenumber-js` (independent package, bundled) | `isValid`, default country IN; E.164 normalized |
+| IPv4            | `ipv4`        | dotted quad                                        | octets 0-255, no embedded match                 |
+| IPv6            | `ipv6`        | RFC 4291 incl. `::`, IPv4-mapped                   | full parse; RFC 5952 canonical                  |
+| Indian PAN      | `pan`         | `AAAAA9999A`                                       | format (no checksum exists)                     |
+| Aadhaar         | `aadhaar`     | 12-digit, `4-4-4` spacing, first digit 2-9         | **Verhoeff** checksum status                    |
+| Credit card     | `credit_card` | 13-19 digits, space/dash grouping                  | **Luhn** checksum required                      |
 
 **Luhn validation** prevents false positives on random numeric strings; invalid card
 candidates are not emitted. Each `DetectionOccurrence` records **stable id, type, start/end
@@ -99,19 +99,18 @@ initial load. **Restrictive CSP** in production (`connect-src 'none'`, etc.). Se
 Canonical contracts published in `src/contracts/`, `docs/UI_CONTRACT.md`; engine API in
 `docs/ENGINE_API.md`. Public engine functions: **`detect`, `redact`, `resetSession`.**
 
-## Tech stack & Google technologies
+## Tech stack & technology attribution
 
 React 19 · strict TypeScript · Vite · Tailwind CSS · **Lucide** · **Papa Parse** · Vitest ·
 **Playwright** · **axe-core** · ESLint · Prettier.
 
-**Google-origin / Google-ecosystem (local engine + static hosting only, no cloud processing):**
+**Attribution and service boundaries:**
 
-- **Google libphonenumber** ecosystem (`libphonenumber-js`) - local phone validation/normalization. **Not a cloud service.**
-- **Google Lighthouse** - configured for perf/a11y auditing; see `docs/audit/README.md` (environment blocker documented; no fabricated scores).
-- **Firebase Hosting** (Google) - **static-only** hosting; **deployed**: see Live app below. `firebase.json`; **no Firebase Analytics / cloud processing / remote AI**; hosting receives **no document content**. No auth credentials or Firebase cache files are committed. See `docs/DEPLOYMENT.md`.
+- **libphonenumber-js** — independently maintained JavaScript implementation using locally bundled numbering metadata. It is not Google's official library or a Google cloud service.
+- **axe-core** — accessibility engine developed and maintained by Deque Systems, exercised through Playwright.
+- **Google Lighthouse** — local performance/accessibility auditing; see `docs/audit/README.md` for reproduced results.
+- **Firebase Hosting** — deployed Google static hosting for the compiled application. There is no Firebase Analytics, cloud processing, remote AI, or application Google cloud API; hosting receives no document content. See `docs/DEPLOYMENT.md`.
 - Locally bundled assets/fonts; **no remote fonts/scripts**.
-
-**Other tooling (not Google):** **axe-core** (**Deque Systems**) - real accessibility auditing (Playwright e2e). React · TypeScript · Vite · Tailwind · Lucide · Papa Parse · Vitest · Playwright · ESLint · Prettier.
 
 None of these compromise client-side processing; none receive document content.
 
@@ -119,7 +118,7 @@ None of these compromise client-side processing; none receive document content.
 
 ```sh
 npm ci                 # or npm install
-npm run dev            # http://127.1:5173
+npm run dev            # http://127.0.0.1:5173
 ```
 
 Node ≥ 20. No environment variables. No network access required at runtime.
@@ -144,7 +143,7 @@ See table above + `docs/ENGINE_API.md`. Input limits: `MAX_INPUT_BYTES` (default
   results should be reviewed before sharing. No guaranteed victory / production readiness.
 - Sanitized CSV re-serializes (not byte-for-byte); formula-injection safety is applied on export.
 - Libphonenumber validates format/validity, not ownership.
-- Lighthouse blocked in this environment; axe-core + build evidence provided instead.
+- Lighthouse runs reproducibly with installed stable Chrome; final local scores are documented.
 - See `REQUIREMENTS_TRACEABILITY.md`, `TESTING.md`, `PERFORMANCE.md`, `docs/audit/`.
 
 ## Testing
@@ -152,11 +151,14 @@ See table above + `docs/ENGINE_API.md`. Input limits: `MAX_INPUT_BYTES` (default
 ```sh
 npm run typecheck      # strict TS
 npm run lint           # ESLint
+npm run format:check   # Prettier
 npm test               # unit + integration + security (Vitest)
+npm run coverage       # Vitest v8 coverage
 npm run test:e2e       # Playwright + axe-core
 npm run build          # production build
 npm run audit          # npm audit
-npm run check          # all of the above
+npm run audit:lighthouse
+npm run check          # typecheck + lint + format + Vitest + build
 ```
 
 Actual results recorded in `TESTING.md`. CI: `.github/workflows/ci.yml`.

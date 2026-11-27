@@ -32,7 +32,6 @@ export function handleRequest(request: WorkerRequest): WorkerResponse {
     const kind = payload.documentKind;
     const detection = detect(payload.source, { documentKind: kind });
 
-    registry.clear();
     const redaction = redact(
       payload.source,
       {

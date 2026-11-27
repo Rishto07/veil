@@ -60,3 +60,26 @@ jobs:
 
       - name: E2E + axe-core accessibility
         run: npm run test:e2e
+
+  lighthouse:
+    name: Lighthouse production audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run Lighthouse with stable Chrome
+        run: npm run audit:lighthouse
+
+      - name: Upload Lighthouse report
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse-report
+          path: docs/audit/lighthouse.json

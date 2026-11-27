@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { WorkerProcessRequest, WorkerProcessResult } from '../../src/contracts/index.js';
-import { handleRequest } from '../../src/workers/handleRequest.js';
+import { handleRequest, resetWorkerSession } from '../../src/workers/handleRequest.js';
 import { App } from '../../src/app/App.js';
 
 // Mock the worker client with a synchronous fake backed by the real pure handler.
@@ -34,6 +34,7 @@ vi.mock('../../src/services/download.js', async (importOriginal) => {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  resetWorkerSession();
 });
 
 async function renderApp(): Promise<void> {

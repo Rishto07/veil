@@ -28,6 +28,11 @@ export function detectCreditCard(text: string): DetectionOccurrence[] {
     if (digits.length < MIN_CARD_DIGITS || digits.length > MAX_CARD_DIGITS) {
       continue;
     }
+    // Luhn alone accepts degenerate repeated digits such as all zeroes. Those
+    // are not useful payment-card candidates and create severe false positives.
+    if (/^(.)\1+$/.test(digits)) {
+      continue;
+    }
     // Separators: only single space/dash between digits; no mixed runs like ' -'.
     if (/[ -]{2,}/.test(value) || /\s/.test(value.replace(/ /g, ''))) {
       continue;

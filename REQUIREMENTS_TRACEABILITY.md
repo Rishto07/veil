@@ -1,14 +1,17 @@
 # REQUIREMENTS TRACEABILITY
 
-Maps official requirements → implementation files → tests → verification. Status honest.
-"Verified" = real test run in this environment. No fabricated results.
+Maps the requirements summarized by the original implementation → implementation files → tests →
+verification. The official problem statement and seven-parameter competition rubric are not
+present in this repository, so equivalence to the official source is **NOT VERIFIED**. Within this
+document, "Verified" means the stated repository behavior was reproduced in this environment, not
+that the missing official rubric was satisfied. See `FINAL_RELEASE_AUDIT.md` for dated evidence.
 
 **Mandatory release-blocking (Section 1)** — all implemented + tested:
 
 | Req                                           | Implementation                                            | Tests                                        | Status   |
 | --------------------------------------------- | --------------------------------------------------------- | -------------------------------------------- | -------- |
 | Detect + highlight **emails**                 | `src/core/detectors/email.ts`, `DiffView`                 | `detect.test.ts`, integration, e2e           | Verified |
-| Detect + highlight **phone**                  | `src/core/detectors/phone.ts` (Google libphonenumber-js)  | `detect.test.ts`, `normalization.test.ts`    | Verified |
+| Detect + highlight **phone**                  | `src/core/detectors/phone.ts` (`libphonenumber-js`)       | `detect.test.ts`, `normalization.test.ts`    | Verified |
 | Detect + highlight **IPv4**                   | `src/core/detectors/ipv4.ts`, `normalization/ipv4.ts`     | `detect.test.ts`, `normalization.test.ts`    | Verified |
 | Detect + highlight **IPv6**                   | `src/core/detectors/ipv6.ts`, `normalization/ipv6.ts`     | `detect.test.ts`, `normalization.test.ts`    | Verified |
 | Detect + highlight **Indian PAN**             | `src/core/detectors/pan.ts`                               | `detect.test.ts`                             | Verified |
@@ -103,11 +106,12 @@ audit excludes raw/normalized/input/mappings; downloaded content matches sanitiz
 
 ## Section 13 — Google technology
 
-Client-side mandate preserved. **Google libphonenumber** ecosystem (`libphonenumber-js`, local,
-not cloud). **axe-core** (Deque Systems) real a11y. **Google Lighthouse** configured; blocker
-documented (`docs/audit/README.md`); no fabricated scores. Local assets; **no remote fonts**;
-no third-party scripts. **Firebase Hosting** static-only config prepared (`firebase.json`),
-no Analytics/cloud-processing/AI; **not deployed (no credentials)**; not misrepresented.
+Client-side mandate preserved. `libphonenumber-js` is an independently maintained package using
+locally bundled numbering metadata, not Google's official library or a cloud service. **axe-core**
+is developed and maintained by Deque Systems. **Google Lighthouse** and **Firebase Hosting** are
+the Google technologies in scope. Local assets; **no remote fonts**; no third-party scripts.
+**Firebase Hosting** is deployed as static-only hosting (`firebase.json`) with no Analytics,
+cloud processing, or AI; it receives no document content.
 `docs/DEPLOYMENT.md`. Exact technologies + why in `README`.
 
 ## Section 14 — sample

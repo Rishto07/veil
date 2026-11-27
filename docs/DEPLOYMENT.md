@@ -44,3 +44,8 @@ document processing, no remote AI.
   `*serviceAccount*.json`, `*-firebase-adminsdk-*.json`, etc.
 - `.firebaserc` contains only the non-secret **project id** `project-veil-e6119`. Credentials come from `firebase login` / ADC at deploy time.
 - Obsolete placeholder Firebase configuration backups removed.
+
+`firebase.json` is structurally valid and targets `dist/`, provides the SPA rewrite, and sends the
+documented security headers. OLYMPUS Phase II did not deploy from its isolated worktree and did not
+modify `.firebaserc` or `firebase.json`; the valid main-repository configuration above remains
+authoritative. Any future deployment requires explicit release authorization.

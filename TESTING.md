@@ -12,12 +12,13 @@ npm run test:integration
 npm run test:security
 npm run test:e2e         # Playwright + @axe-core/playwright
 npm run test:a11y
+npm run coverage         # Vitest v8 coverage
 npm run build            # production build
 npm run audit            # npm audit --audit-level=high
-npm run check            # typecheck + lint + test + build
+npm run check            # typecheck + lint + format + Vitest + build
 ```
 
-CI: `.github/workflows/ci.yml`. No tests are disabled; no coverage fabricated.
+CI: `.github/workflows/ci.yml`. No tests are disabled; coverage uses `@vitest/coverage-v8`.
 
 ## Layers
 
@@ -50,16 +51,18 @@ CI: `.github/workflows/ci.yml`. No tests are disabled; no coverage fabricated.
 See bottom. Re-run to regenerate.
 
 ```
-$ npm test        → Test Files 13 passed (13); Tests 129 passed (129)
-$ npm run test:e2e→ 12 passed (Playwright Chromium; incl. axe-core no violations)
+$ npm test        → Test Files 14 passed (14); Tests 134 passed (134)
+$ npm run test:e2e→ 14 passed (Playwright Chromium; incl. axe-core no violations)
+$ npm run coverage→ 86.20% statements; 73.57% branches; 87.79% functions; 86.56% lines
 $ npm run typecheck→ clean
 $ npm run lint    → clean
+$ npm run format:check→ clean after repository-wide Prettier normalization
 $ npm run build   → production build succeeds
 $ npm audit       → found 0 vulnerabilities
 ```
 
-Worker-stale-response handling is tested at `DetectionWorkerClient` level + app `seq` guard
-(integration).
+Worker-stale-response handling is tested at `DetectionWorkerClient` level and with a deferred
+application-level race test that clears input before the old worker response resolves.
 
 ## Fixtures
 

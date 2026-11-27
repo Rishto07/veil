@@ -24,9 +24,10 @@
     "test:security": "vitest run tests/security",
     "test:e2e": "playwright test",
     "test:a11y": "playwright test tests/e2e/a11y.spec.ts",
+    "coverage": "vitest run --coverage",
     "audit": "npm audit --audit-level=high",
-    "check": "npm run typecheck && npm run lint && npm run test && npm run build",
-    "audit:lighthouse": "npm run build && (npx vite preview --port 4173 --host 127.0.0.1 &) && npx lighthouse http://127.0.0.1:4173 --output=json --output-path=docs/audit/lighthouse.json"
+    "check": "npm run typecheck && npm run lint && npm run format:check && npm run test && npm run build",
+    "audit:lighthouse": "npm run build && node scripts/lighthouse.mjs"
   },
   "dependencies": {
     "libphonenumber-js": "^1.13.17",
@@ -47,6 +48,7 @@
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.0",
+    "@vitest/coverage-v8": "^5.1.2",
     "autoprefixer": "^10.4.27",
     "axe-core": "^4.14.1",
     "eslint": "^10.15.0",

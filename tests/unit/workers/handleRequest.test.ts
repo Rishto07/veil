@@ -47,6 +47,29 @@ describe('worker handleRequest', () => {
     expect(resp.result.sanitizedCsv!.match(/EMAIL_1/g)!.length).toBe(2);
   });
 
+  it('keeps pseudonyms stable across requests until an explicit reset', () => {
+    resetWorkerSession();
+    const process = (source: string) => {
+      const response = handleRequest({
+        requestId: source,
+        kind: 'process',
+        payload: {
+          source,
+          mode: 'pseudonymize',
+          selectedCategories: ['email'],
+          documentKind: 'text',
+        },
+      });
+      if (!response.ok || response.kind !== 'process') throw new Error('processing failed');
+      return response.result.redaction.sanitizedText;
+    };
+
+    expect(process('a@x.com b@x.com')).toBe('EMAIL_1 EMAIL_2');
+    expect(process('z@x.com a@x.com b@x.com')).toBe('EMAIL_3 EMAIL_1 EMAIL_2');
+    resetWorkerSession();
+    expect(process('a@x.com')).toBe('EMAIL_1');
+  });
+
   it('reset clears pseudonym state', () => {
     resetWorkerSession();
     const resp = handleRequest({

@@ -96,6 +96,11 @@ describe('detect: credit card + Luhn', () => {
   it('rejects invalid card candidates (Luhn false-positive prevention)', () => {
     const { occurrences } = detect('4111 1111 1111 1112 1234 5678 9012 3456 1234567890123456');
     expect(occurrences.filter((o) => o.type === 'credit_card').length).toBe(0);
+    expect(occurrences.filter((o) => o.type === 'aadhaar').length).toBe(0);
+  });
+  it('rejects degenerate repeated-digit candidates even when Luhn passes', () => {
+    const occurrences = detect('0000000000000000 4444444444444444').occurrences;
+    expect(occurrences.filter((o) => o.type === 'credit_card')).toEqual([]);
   });
   it('rejects random numeric strings of card length', () => {
     expect(detect('9999999999999999').occurrences.filter((o) => o.type === 'credit_card').length).toBe(0);

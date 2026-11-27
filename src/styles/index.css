@@ -171,3 +171,11 @@ html.dark mark.added {
 .sr-only-focusable:not(:focus):not(:focus-within) {
   @apply sr-only;
 }
+
+/* slate-500 is below WCAG AA for small text on the dark surfaces. */
+@media (prefers-color-scheme: dark) {
+  .text-slate-500,
+  .dark\:text-slate-500 {
+    color: #94a3b8 !important;
+  }
+}

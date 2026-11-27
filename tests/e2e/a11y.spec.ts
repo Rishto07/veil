@@ -48,14 +48,26 @@ test('security: no sensitive data in browser storage', async ({ page }) => {
   await page.goto('/');
   await page.getByLabel(/document text/i).fill('secret alice@x.com 4111111111111111');
   await expect(page.getByText(/[1-9]\d* occurrence/i)).toBeVisible({ timeout: 10000 });
-  const storage = await page.evaluate(() => ({
+  const storage = await page.evaluate(async () => ({
     local: { ...localStorage },
     session: { ...sessionStorage },
     cookie: document.cookie,
+    indexedDb: typeof indexedDB.databases === 'function' ? await indexedDB.databases() : [],
+    caches: 'caches' in window ? await caches.keys() : [],
+    serviceWorkers:
+      'serviceWorker' in navigator
+        ? (await navigator.serviceWorker.getRegistrations()).map((registration) => registration.scope)
+        : [],
+    url: location.href,
   }));
   expect(storage.local).toEqual({});
   expect(storage.session).toEqual({});
   expect(storage.cookie).toBe('');
+  expect(storage.indexedDb).toEqual([]);
+  expect(storage.caches).toEqual([]);
+  expect(storage.serviceWorkers).toEqual([]);
+  expect(storage.url).not.toContain('alice@x.com');
+  expect(storage.url).not.toContain('4111111111111111');
 });
 
 test('usable after initial loading with external network disabled', async ({ page }) => {

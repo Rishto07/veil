@@ -67,5 +67,6 @@ Lockfile committed. No unnecessary dependencies.
 
 ## Known limitations
 
-Pattern/validation detection isn't guaranteed-complete; **no secure memory erasure**; Lighthouse
-blocker documented; no claimed perfect score. Not a substitute for manual review / compliance.
+Pattern/validation detection isn't guaranteed-complete; **no secure memory erasure**; no claimed
+perfect score. Lighthouse lab results are environment-specific. Not a substitute for manual review
+or compliance review.

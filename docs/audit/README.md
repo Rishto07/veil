@@ -4,7 +4,7 @@ Real verification artifacts produced in this environment. No fabricated numbers.
 
 ## Accessibility — axe-core (Deque Systems) via Playwright
 
-- `npx playwright test tests/e2e/a11y.spec.ts` → **4 passed, no axe violations**.
+- `npm run test:e2e` → **14 passed**, including axe-core with no violations.
 - See `axe-core.txt`, `a11y.spec.ts.txt`, `tests/e2e/a11y.spec.ts`.
 - Includes WCAG contrast checks and production CSP/storage assertions.
 
@@ -14,13 +14,10 @@ Real verification artifacts produced in this environment. No fabricated numbers.
 
 ## Google Lighthouse
 
-- `lighthouse` is added as a devDependency; CI/docs provide a `npm run audit:lighthouse`-style invocation.
-- **Blocker in this environment:** Lighthouse could not drive the bundled Chromium on Windows ("Chrome prevented page load with an interstitial / server not responding"), even though the preview server returns HTTP 200 and Playwright's Chromium runs the app cleanly. No Lighthouse scores are fabricated.
-- On a machine with a system Chrome/Chromium, run:
-  ```sh
-  npm run build && npx vite preview --port 4173 --host 127.0.0.1 &
-  CHROME_PATH=$(which google-chrome) npx lighthouse http://127.0.0.1:4173 --output=json --output-path=docs/audit/lighthouse.json
-  ```
-- Accessibility/performance evidence here instead comes from real axe-core + Playwright runs (above) and production build output.
-
-
+- The Windows blocker is resolved with installed stable Chrome. `scripts/lighthouse.mjs` discovers
+  Chrome or honors `CHROME_PATH`, starts/stops Vite preview, and writes `lighthouse.json`.
+- `npm run audit:lighthouse` → **Performance 100, Accessibility 100, Best Practices 100, SEO 91**.
+- Lab metrics: FCP 0.8 s, LCP 0.8 s, Speed Index 0.8 s, TBT 80 ms, CLS 0.
+- SEO remains 91 because the privacy-hardening meta CSP `connect-src 'none'` prevents Lighthouse's
+  page-scoped robots fetch. The policy was retained deliberately.
+- GitHub Actions has a reproducible Lighthouse job and uploads the JSON report artifact.

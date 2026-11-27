@@ -34,7 +34,7 @@ resetSession(): void
 ### Rules
 
 - `email.rfc5322-basic`
-- `phone.libphonenumber` (Google libphonenumber; `isValid`; E.164; defaultCountry IN)
+- `phone.libphonenumber` (`libphonenumber-js`, independently maintained and locally bundled; `isValid`; E.164; defaultCountry IN)
 - `ipv4.dotted-quad`; `ipv6.rfc4291`
 - `pan.indian.format`
 - `aadhaar.format` / `aadhaar.verhoeff` (12-digit, first 2-9, `4-4-4`, Verhoeff)
